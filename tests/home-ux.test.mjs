@@ -17,3 +17,9 @@ test('the main photo workspace does not present unrelated stock photos as a befo
   assert.doesNotMatch(app, /className="visual-inspiration"/);
   assert.doesNotMatch(app, /const DEMO\s*=/);
 });
+
+test('the explore-services action opens a real service catalogue with honest availability states', () => {
+  assert.match(app, /goTo\('services'\)/);
+  assert.match(app, /screen === 'services'/);
+  assert.match(app, /Not connected yet/);
+});
