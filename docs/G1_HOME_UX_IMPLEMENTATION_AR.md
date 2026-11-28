@@ -20,6 +20,10 @@ The currently accessible project/library assets were inspected. They include gen
 
 To complete the preloaded hero sample, the matching source and processed vehicle images must be present as accessible project assets. Once available, they can be added as static optimized files and loaded without running a model on each visit.
 
+## Service explorer
+
+The Explore services action now opens a small catalogue. Vehicle Photo Studio is the only service presented as available; Ad Studio and Dealers & Inventory are explicitly marked as not connected. The existing limited assistant can be opened separately.
+
 ## Not claimed as connected
 
 - Google sign-in / OAuth.
