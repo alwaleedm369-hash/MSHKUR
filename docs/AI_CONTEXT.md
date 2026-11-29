@@ -34,7 +34,13 @@ Task Engine, Skill Registry, Skill Runtime, Assistant Manager, Workflow Engine, 
 ## Hosting and cost direction
 MSHKUR.com is registered with Hostinger. Hosting/VPS choices are provisional: validate current specifications, renewal costs, CPU/RAM/storage/bandwidth/region, scalability, and actual processing benchmarks before commitment. Separate frontend, backend, processing runtime, storage, database and queue as justified. Do not assume a low-cost VPS can serve large scale.
 
-## Current verified release facts (2026-11-27)
+## Current verified release facts (2026-11-29)
+- PR #60 merged into main at `dcb100d010a85744972cdd1bb2d473768f9a108f`; the Photo Studio is now the first screen, the public logo lockup and bottom navigation are removed, and an honest service explorer is available.
+- On PR head `30e8b2a2ec6e8622f568f5912a9b792203ed1c74`, verify, AIBG Verification, Vehicle Studio Production Gate, and Smart Graph Runtime Tests all passed.
+- The GitHub Pages workflow must be checked for the merge SHA before claiming the latest commit is live. Vercel status was pending and requires project/team access; do not claim a successful Vercel deployment.
+- Matching same-vehicle before/after source assets have not been verified; do not use unrelated stock images as a substitute.
+
+## Historical verified release facts (2026-11-27)
 - GitHub Pages deployment succeeded at `https://alwaleedm369-hash.github.io/MSHKUR/` on commit `9b9023537b9c60073fd0a79b366a2e4cc30f6bf3`.
 - The recorded CI run passed 87 tests and TypeScript/Vite production build.
 - Visual QA on physical iOS/Android devices is not recorded as complete.
