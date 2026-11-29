@@ -403,6 +403,46 @@ test('running job cancellation requests are persisted for crash recovery', async
   assert.equal(db.prepare('SELECT error_code FROM jobs WHERE id=?').get(id).error_code,'cancel_requested');
 });
 
+
+test('Smart Graph sync is authenticated, tenant isolated, and idempotent for repeated node updates', async()=>{
+  const cookieA=await register('graph-a@example.test','مساحة Graph ألف');
+  const cookieB=await register('graph-b@example.test','مساحة Graph باء');
+  const node={id:'task:tenant-a',type:'task',label:'مهمة ألف',data:{status:'queued'}};
+  const first=await json('/api/graph/sync',{method:'POST',headers:{cookie:cookieA},body:JSON.stringify({nodes:[node],edges:[]})});
+  assert.equal(first.status,200);
+  const updated=await json('/api/graph/sync',{method:'POST',headers:{cookie:cookieA},body:JSON.stringify({nodes:[{...node,label:'مهمة محدثة',data:{status:'running'}}],edges:[]})});
+  assert.equal(updated.status,200);
+  const snapshotA=await (await json('/api/graph/snapshot',{headers:{cookie:cookieA}})).json();
+  const snapshotB=await (await json('/api/graph/snapshot',{headers:{cookie:cookieB}})).json();
+  assert.equal(snapshotA.snapshot.nodes.find(n=>n.id===node.id).label,'مهمة محدثة');
+  assert.equal(snapshotB.snapshot.nodes.some(n=>n.id===node.id),false);
+  const intruder=await json('/api/graph/sync',{method:'POST',headers:{cookie:cookieB},body:JSON.stringify({nodes:[{...node,label:'محاولة اختراق'}],edges:[]})});
+  assert.equal(intruder.status,400);
+  assert.equal((await json('/api/graph/snapshot',{headers:{cookie:cookieA}})).status,200);
+});
+
+test('growth experiments store measured results and revenue remains pending until verified',async()=>{
+  const cookie=await register('growth-owner@example.test','مساحة النمو');
+  const created=await json('/api/growth/experiments',{method:'POST',headers:{cookie},body:JSON.stringify({title:'اختبار إعلان محلي',hypothesis:'زيادة طلبات التواصل',channel:'social',baseline:{visits:100,leads:4}})});
+  assert.equal(created.status,201);
+  const experiment=(await created.json()).experiment;
+  const started=await json('/api/growth/experiments/'+experiment.id,{method:'PATCH',headers:{cookie},body:JSON.stringify({status:'running'})});
+  assert.equal(started.status,200);
+  const revenue=await json('/api/growth/revenue',{method:'POST',headers:{cookie},body:JSON.stringify({experimentId:experiment.id,amountSar:750,source:'invoice',reference:'INV-TEST-001',evidenceUrl:'https://example.test/invoice/1'})});
+  assert.equal(revenue.status,201);
+  const entry=(await revenue.json()).revenue;
+  assert.equal(entry.status,'pending');
+  const totalsBefore=(await (await json('/api/growth/revenue',{headers:{cookie}})).json()).totals;
+  assert.equal(totalsBefore.verified_sar,0);
+  const verify=await json('/api/growth/revenue/'+entry.id+'/verify',{method:'POST',headers:{cookie},body:JSON.stringify({})});
+  assert.equal(verify.status,200);
+  const totalsAfter=(await (await json('/api/growth/revenue',{headers:{cookie}})).json()).totals;
+  assert.equal(totalsAfter.verified_sar,750);
+  const outsider=await register('growth-outsider@example.test','مساحة أخرى');
+  const hidden=await (await json('/api/growth/revenue',{headers:{cookie:outsider}})).json();
+  assert.equal(hidden.revenue.length,0);
+});
+
 test.after(async()=>{
   await new Promise(resolve=>server.close(resolve));
   db.close();
