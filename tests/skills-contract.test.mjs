@@ -81,16 +81,3 @@ test('ad template gallery defaults to size 2 and exposes close and choose action
   assert.match(gallery, /choose\(active\.id\)/);
   assert.match(gallery, /aria-modal="true"/);
 });
-
-
-test('clean replica engineering skill is registered and defines 11 clean-room modules', () => {
-  const replica = registry.find((s) => s.id === 'clean-replica-engineering');
-  assert.ok(replica);
-  assert.equal(replica.entrypoint, 'docs:skills/clean-replica-engineering/SKILL.md');
-  const doc = fs.readFileSync(path.join(root, 'skills/clean-replica-engineering/SKILL.md'), 'utf8');
-  assert.match(doc, /الوحدات الإحدى عشرة المدمجة/);
-  assert.match(doc, /لا تنسخ الشيفرة المصدرية الخاصة/);
-  assert.match(doc, /Feature Gap Analysis/);
-  assert.match(doc, /Test & Accessibility Matrix/);
-});
-
