@@ -10,6 +10,7 @@ import { createApproval, decideApproval, listApprovals } from './engine/policy.m
 import { readImageFile, storeImageDataUrl } from './storage.mjs';
 import { executeWorkflow, getWorkflowForTenant, listWorkflows } from './engine/workflow.mjs';
 import { registerMediaAndGrowthRoutes, consumeDailyUsage } from './media-growth-routes.mjs';
+import { smartGraphRepository } from './graph-store.mjs';
 
 const skillImportLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 8, standardHeaders: 'draft-8', legacyHeaders: false });
 function parseGithubSkillUrl(value) {
@@ -54,6 +55,49 @@ async function importSkillSource({url,tenantId,userId}) {
 export function registerRoutes(app) {
   registerMediaAndGrowthRoutes(app);
   registerAuthRoutes(app);
+
+  // Smart Graph sync is bound to the authenticated account and tenant.
+  app.get('/api/graph/snapshot', requireAuth, (req,res) => {
+    const snapshot=smartGraphRepository.snapshot({userId:req.user.id,workspaceId:req.user.tenantId});
+    res.set('Cache-Control','private, no-store');
+    return res.json({snapshot});
+  });
+  app.post('/api/graph/sync', requireAuth, (req,res) => {
+    const nodes=Array.isArray(req.body?.nodes)?req.body.nodes:[];
+    const edges=Array.isArray(req.body?.edges)?req.body.edges:[];
+    if(nodes.length>100||edges.length>250) return res.status(413).json({error:'graph_batch_too_large'});
+    const actor={userId:req.user.id,workspaceId:req.user.tenantId};
+    const allowedNodes=new Set(['assistant','task','evidence','approval','execution','workflow','skill','integration','permission']);
+    const allowedEdges=new Set(['EXECUTED_AS','REQUIRES_APPROVAL','VERIFIED_BY','USES_SKILL','DEPENDS_ON','REQUIRES_PERMISSION','DERIVED_FROM','SCOPED_TO']);
+    try {
+      const sync=db.transaction(()=>{
+        for(const node of nodes) {
+          if(!node||typeof node.id!=='string'||node.id.length>180||!allowedNodes.has(node.type)||typeof node.label!=='string'||node.label.length>240)
+            throw Object.assign(new Error('Invalid graph node'),{code:'invalid_graph_node'});
+          const data=node.data&&typeof node.data==='object'&&!Array.isArray(node.data)?node.data:{};
+          if(JSON.stringify(data).length>12000) throw Object.assign(new Error('Graph node data too large'),{code:'graph_data_too_large'});
+          smartGraphRepository.upsertScopedNode({id:node.id,type:node.type,label:node.label,data,provenance:{source:'authenticated-task-sync'},sensitivity:'internal'},actor);
+        }
+        for(const edge of edges) {
+          if(!edge||typeof edge.id!=='string'||edge.id.length>220||!allowedEdges.has(edge.type)||typeof edge.from!=='string'||typeof edge.to!=='string')
+            throw Object.assign(new Error('Invalid graph edge'),{code:'invalid_graph_edge'});
+          const from=smartGraphRepository.getNode(edge.from,actor),to=smartGraphRepository.getNode(edge.to,actor);
+          if(!from||!to) throw Object.assign(new Error('Graph edge endpoint is outside the authenticated scope'),{code:'graph_scope_violation'});
+          try { smartGraphRepository.addEdge({id:edge.id,type:edge.type,from:edge.from,to:edge.to,metadata:{source:'authenticated-task-sync'}}); }
+          catch(error) {
+            const duplicate=db.prepare('SELECT id FROM smart_graph_edges WHERE type=? AND from_id=? AND to_id=?').get(edge.type,edge.from,edge.to);
+            if(!duplicate) throw error;
+          }
+        }
+      });
+      sync();
+      audit({tenantId:req.user.tenantId,actorUserId:req.user.id,eventType:'graph.synced',resourceType:'smart_graph',details:{nodes:nodes.length,edges:edges.length}});
+      return res.json({ok:true,snapshot:smartGraphRepository.snapshot(actor)});
+    } catch(error) {
+      return res.status(400).json({error:error.code||'graph_sync_failed',message:error.message});
+    }
+  });
+
   app.get('/api/imported-skills', requireAuth, (req,res) => {
     const rows=db.prepare('SELECT id,repository,source_path,source_ref,commit_sha,license_spdx,skill_name,status,review_note,created_at FROM imported_skill_sources WHERE tenant_id=? ORDER BY created_at DESC LIMIT 30').all(req.user.tenantId);
     return res.json({imports:rows});
