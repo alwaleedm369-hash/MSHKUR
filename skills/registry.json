@@ -194,23 +194,5 @@
     "cost": "research-dependent",
     "runtime": "workflow",
     "entrypoint": "docs:skills/viral-growth-lab/SKILL.md"
-  },
-  {
-    "id": "clean-replica-engineering",
-    "name": "مهندس إعادة البناء النظيفة",
-    "category": "engineering-operations",
-    "version": "1.0.0",
-    "description": "إعادة بناء واجهات وتجارب من مراجع مصرح بها، وحصر الفجوات والوظائف واختبارها عبر 11 وحدة مدمجة دون نسخ غير مشروع.",
-    "input": "authorized-reference-and-target-repository",
-    "output": "screen-flow-gap-and-verification-report",
-    "permissions": [
-      "repository:read",
-      "research:read",
-      "tests:run",
-      "design:analyze"
-    ],
-    "cost": "local-or-research-dependent",
-    "runtime": "workflow",
-    "entrypoint": "docs:skills/clean-replica-engineering/SKILL.md"
   }
 ]
