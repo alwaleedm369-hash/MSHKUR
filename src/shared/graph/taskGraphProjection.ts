@@ -48,6 +48,16 @@ export function projectTaskToSmartGraph(task: AssistantTask) {
     ensureNode({ id, type:'approval', label:task.pendingApproval.actionDescriptionAr, scope, data:{ approvalId:task.pendingApproval.approvalId, decision:task.pendingApproval.decision ?? 'pending', riskLevel:task.pendingApproval.riskLevel, decidedBy:task.pendingApproval.decidedBy ?? null }, provenance:{ sourceId:'TaskApprovalRequest' } });
     link(`task-approval:${task.taskId}:${task.pendingApproval.approvalId}`,'REQUIRES_APPROVAL',taskId,id);
   }
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(repo.snapshot(actor))); } catch { /* quota fallback: runtime task remains authoritative */ }
+  const snapshot=repo.snapshot(actor);
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch { /* server remains authoritative when signed in */ }
+  // Authenticated server sync is the durable source; local projection remains an offline fallback.
+  if (typeof fetch !== 'undefined') {
+    void fetch('/api/graph/sync', {
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({nodes:snapshot.nodes,edges:snapshot.edges}),
+    }).catch(() => { /* offline or unauthenticated: retain local fallback */ });
+  }
   return repo.related(taskId,{actor}).map(item=>({type:item.node.type,id:item.node.id,label:item.node.label}));
 }
