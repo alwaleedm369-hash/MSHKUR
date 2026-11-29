@@ -152,6 +152,73 @@ export function registerRoutes(app) {
     const intent=classifyIntent(request);
     return res.json({ intent, agents:listAgents().filter(agent => !intent.skillId || agent.skills.includes(intent.skillId)) });
   });
+
+  // Growth reporting uses measured experiment results and separately verified revenue.
+  app.get('/api/growth/experiments', requireAuth, (req,res) => {
+    const experiments=db.prepare('SELECT * FROM growth_experiments WHERE tenant_id=? ORDER BY created_at DESC LIMIT 100').all(req.user.tenantId)
+      .map(row=>({...row,baseline:JSON.parse(row.baseline_json),result:JSON.parse(row.result_json),baseline_json:undefined,result_json:undefined}));
+    return res.json({experiments});
+  });
+  app.post('/api/growth/experiments', requireAuth, (req,res) => {
+    if(!['owner','admin','marketer'].includes(req.user.role)) return res.status(403).json({error:'forbidden'});
+    const body=req.body||{}, title=String(body.title||'').trim(), hypothesis=String(body.hypothesis||'').trim(), channel=String(body.channel||'').trim();
+    if(!title||title.length>180||!hypothesis||hypothesis.length>1200||!channel||channel.length>80) return res.status(400).json({error:'invalid_experiment'});
+    const baseline=body.baseline&&typeof body.baseline==='object'&&!Array.isArray(body.baseline)?body.baseline:{};
+    if(JSON.stringify(baseline).length>8000) return res.status(400).json({error:'baseline_too_large'});
+    const id=randomUUID(),now=nowIso();
+    db.prepare("INSERT INTO growth_experiments(id,tenant_id,created_by,title,hypothesis,channel,status,baseline_json,result_json,created_at,updated_at) VALUES(?,?,?,?,?,?,'planned',?,'{}',?,?)")
+      .run(id,req.user.tenantId,req.user.id,title,hypothesis,channel,JSON.stringify(baseline),now,now);
+    audit({tenantId:req.user.tenantId,actorUserId:req.user.id,eventType:'growth.experiment_created',resourceType:'growth_experiment',resourceId:id});
+    return res.status(201).json({experiment:{id,title,hypothesis,channel,status:'planned',baseline}});
+  });
+  app.patch('/api/growth/experiments/:id', requireAuth, (req,res) => {
+    if(!['owner','admin','marketer'].includes(req.user.role)) return res.status(403).json({error:'forbidden'});
+    const row=db.prepare('SELECT * FROM growth_experiments WHERE id=? AND tenant_id=?').get(req.params.id,req.user.tenantId);
+    if(!row) return res.status(404).json({error:'not_found'});
+    const body=req.body||{},allowed=['planned','running','completed','stopped'];
+    const status=body.status??row.status;
+    if(!allowed.includes(status)) return res.status(400).json({error:'invalid_status'});
+    const result=body.result&&typeof body.result==='object'&&!Array.isArray(body.result)?body.result:JSON.parse(row.result_json);
+    if(JSON.stringify(result).length>12000) return res.status(400).json({error:'result_too_large'});
+    const now=nowIso(),startedAt=status==='running'?(row.started_at||now):row.started_at,endedAt=['completed','stopped'].includes(status)?now:null;
+    db.prepare('UPDATE growth_experiments SET status=?,result_json=?,started_at=?,ended_at=?,updated_at=? WHERE id=? AND tenant_id=?')
+      .run(status,JSON.stringify(result),startedAt,endedAt,now,row.id,req.user.tenantId);
+    audit({tenantId:req.user.tenantId,actorUserId:req.user.id,eventType:'growth.experiment_updated',resourceType:'growth_experiment',resourceId:row.id,details:{status}});
+    return res.json({ok:true,id:row.id,status,result});
+  });
+  app.get('/api/growth/revenue', requireAuth, (req,res) => {
+    const rows=db.prepare('SELECT id,experiment_id,amount_sar,source,reference,evidence_url,status,occurred_at,created_at FROM growth_revenue WHERE tenant_id=? ORDER BY occurred_at DESC LIMIT 200').all(req.user.tenantId);
+    const totals=db.prepare("SELECT COALESCE(SUM(CASE WHEN status='verified' THEN amount_sar ELSE 0 END),0) AS verified_sar,COALESCE(SUM(CASE WHEN status='pending' THEN amount_sar ELSE 0 END),0) AS pending_sar FROM growth_revenue WHERE tenant_id=?").get(req.user.tenantId);
+    return res.json({revenue:rows,totals});
+  });
+  app.post('/api/growth/revenue', requireAuth, (req,res) => {
+    if(!['owner','admin','marketer'].includes(req.user.role)) return res.status(403).json({error:'forbidden'});
+    const body=req.body||{},amount=Number(body.amountSar),source=String(body.source||'').trim(),reference=String(body.reference||'').trim();
+    if(!Number.isFinite(amount)||amount<0||amount>100000000||!source||source.length>80||!reference||reference.length>180) return res.status(400).json({error:'invalid_revenue_record'});
+    const experimentId=body.experimentId||null;
+    if(experimentId&&!db.prepare('SELECT id FROM growth_experiments WHERE id=? AND tenant_id=?').get(experimentId,req.user.tenantId)) return res.status(404).json({error:'experiment_not_found'});
+    const evidenceUrl=typeof body.evidenceUrl==='string'&&/^https:\/\//i.test(body.evidenceUrl)?body.evidenceUrl.slice(0,1000):null;
+    const id=randomUUID(),now=nowIso();
+    try {
+      db.prepare("INSERT INTO growth_revenue(id,tenant_id,experiment_id,created_by,amount_sar,source,reference,evidence_url,status,occurred_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
+        .run(id,req.user.tenantId,experimentId,req.user.id,amount,source,reference,evidenceUrl,'pending',body.occurredAt&&Number.isFinite(Date.parse(body.occurredAt))?new Date(body.occurredAt).toISOString():now,now,now);
+    } catch(error) {
+      if(String(error.message).includes('UNIQUE')) return res.status(409).json({error:'duplicate_revenue_reference'});
+      throw error;
+    }
+    audit({tenantId:req.user.tenantId,actorUserId:req.user.id,eventType:'growth.revenue_recorded',resourceType:'growth_revenue',resourceId:id,details:{amountSar:amount,experimentId}});
+    return res.status(201).json({revenue:{id,amountSar:amount,status:'pending',note:'لا يدخل هذا المبلغ ضمن الإيراد المحقق قبل التحقق.'}});
+  });
+  app.post('/api/growth/revenue/:id/verify', requireAuth, (req,res) => {
+    if(!['owner','admin'].includes(req.user.role)) return res.status(403).json({error:'forbidden'});
+    const row=db.prepare("SELECT * FROM growth_revenue WHERE id=? AND tenant_id=? AND status='pending'").get(req.params.id,req.user.tenantId);
+    if(!row) return res.status(404).json({error:'pending_revenue_not_found'});
+    if(!row.evidence_url&&!String(req.body?.evidenceNote||'').trim()) return res.status(400).json({error:'evidence_required'});
+    db.prepare("UPDATE growth_revenue SET status='verified',updated_at=? WHERE id=? AND tenant_id=? AND status='pending'").run(nowIso(),row.id,req.user.tenantId);
+    audit({tenantId:req.user.tenantId,actorUserId:req.user.id,eventType:'growth.revenue_verified',resourceType:'growth_revenue',resourceId:row.id,details:{amountSar:row.amount_sar,experimentId:row.experiment_id}});
+    return res.json({ok:true,id:row.id,status:'verified'});
+  });
+
   app.get('/api/audit', requireAuth, (req,res) => {
     if(!['owner','admin'].includes(req.user.role)) return res.status(403).json({error:'forbidden'});
     const events=db.prepare('SELECT id,actor_user_id,event_type,resource_type,resource_id,details_json,created_at FROM audit_events WHERE tenant_id=? ORDER BY created_at DESC LIMIT 100').all(req.user.tenantId).map(row=>({...row,details:JSON.parse(row.details_json),details_json:undefined}));
