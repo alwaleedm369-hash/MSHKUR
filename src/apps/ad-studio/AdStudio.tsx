@@ -217,7 +217,37 @@ export const AdStudio = () => {
     setStatusNotice(isAr ? `تم تحميل المسودة: ${draft.title || draft.id}` : `Loaded draft: ${draft.title || draft.id}`);
   };
 
+  const handleExportVisualAd = async () => {
+    const xml = (value: string) => value.replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch] || ch));
+    let embeddedImage = '';
+    if (imagePreviews[0]?.url) {
+      try {
+        const response = await fetch(imagePreviews[0].url);
+        const blob = await response.blob();
+        embeddedImage = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      } catch { embeddedImage = ''; }
+    }
+    const title = xml(generatedContent.title || [vehicleData.year, vehicleData.make, vehicleData.model].filter(Boolean).join(' ') || (isAr ? 'إعلان سيارة' : 'Vehicle for sale'));
+    const description = xml(generatedContent.description || vehicleData.description || (isAr ? 'تواصل معنا لمعرفة التفاصيل' : 'Contact us for details'));
+    const price = xml(vehicleData.price ? `${vehicleData.price} ${isAr ? 'ر.س' : 'SAR'}` : '');
+    const background = selectedTemplate === 'classic' ? '#f4e7cf' : selectedTemplate === 'minimal' ? '#f1f5f9' : '#e0f2fe';
+    const accent = selectedTemplate === 'classic' ? '#92400e' : selectedTemplate === 'minimal' ? '#0f172a' : '#0369a1';
+    const image = embeddedImage ? `<image href="${embeddedImage}" x="70" y="170" width="940" height="420" preserveAspectRatio="xMidYMid slice"/>` : `<rect x="70" y="170" width="940" height="420" rx="28" fill="#cbd5e1"/><text x="540" y="390" text-anchor="middle" font-size="34" fill="#475569">${isAr ? 'أضف صورة المركبة' : 'Add vehicle photo'}</text>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1350" viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="${background}"/><rect x="34" y="34" width="1012" height="1282" rx="38" fill="#fff" opacity=".88"/><rect x="70" y="70" width="940" height="74" rx="18" fill="${accent}"/><text x="540" y="118" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" font-weight="700" fill="#fff">MSHKUR • ${isAr ? 'إعلان مركبة' : 'VEHICLE AD'}</text><defs><clipPath id="photo"><rect x="70" y="170" width="940" height="420" rx="28"/></clipPath></defs><g clip-path="url(#photo)">${image}</g><text x="90" y="680" font-family="Arial,sans-serif" font-size="54" font-weight="700" fill="#0f172a">${title}</text><text x="90" y="755" font-family="Arial,sans-serif" font-size="30" fill="#334155">${description.slice(0,150)}</text><rect x="70" y="930" width="940" height="150" rx="28" fill="${accent}"/><text x="540" y="1020" text-anchor="middle" font-family="Arial,sans-serif" font-size="58" font-weight="700" fill="#fff">${price || (isAr ? 'جاهزة للبيع' : 'AVAILABLE NOW')}</text><text x="540" y="1190" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="${accent}">${isAr ? 'للتواصل والاستفسار' : 'CONTACT FOR DETAILS'}</text></svg>`;
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a'); link.href = url;
+    link.download = `mshkur-ad-${selectedTemplate}-${Date.now()}.svg`; link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const handleExportListingPackage = () => {
+    void handleExportVisualAd();
     const payload = {
       exportedAt: new Date().toISOString(),
       template: selectedTemplate,
