@@ -175,7 +175,7 @@ class PushNotificationService {
       icon: '/icons/maintenance.png',
       tag: 'maintenance',
       data: { type: 'maintenance' },
-    ),
+    }),
   };
 
   // Generate notification from template
