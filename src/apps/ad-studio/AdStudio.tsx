@@ -7,6 +7,7 @@ import { cn } from '@utils/cn';
 import { useLocaleTheme } from '@hooks/useLocaleTheme';
 import { useDealerWorkspace, consumeAdPrefill, AdDraft } from '@shared/stores/workspaceStore';
 import { taskRuntime, AssistantTask } from '@shared/runtime/taskRuntime';
+import { TemplateGallery } from './TemplateGallery';
 
 type StepId = 'data' | 'images' | 'content' | 'preview' | 'publish';
 
@@ -568,56 +569,29 @@ ${generatedContent.description}`);
           )}
 
           {step === 'preview' && (
-            <div className="card p-6 space-y-4">
-              <div className="flex items-center justify-between">
+            <div className="card p-4 sm:p-6 space-y-5">
+              <div>
                 <h2 className="text-heading-md font-bold text-surface-900 dark:text-white">
-                  {isAr ? 'معاينة بطاقة الإعلان' : 'Listing Card Preview'}
+                  {isAr ? 'معاينة الإعلان واختيار القالب' : 'Preview your ad and choose a template'}
                 </h2>
-                <div className="flex gap-1.5">
-                  {(['modern', 'classic', 'minimal'] as const).map(tpl => (
-                    <button
-                      key={tpl}
-                      type="button"
-                      onClick={() => setSelectedTemplate(tpl)}
-                      className={cn(
-                        'px-3 py-1.5 rounded-lg text-body-xs font-medium capitalize',
-                        selectedTemplate === tpl
-                          ? 'bg-brand-600 text-white'
-                          : 'bg-surface-100 dark:bg-surface-800 text-surface-600'
-                      )}
-                    >
-                      {tpl}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div
-                className={cn(
-                  'rounded-2xl border p-5 space-y-4',
-                  selectedTemplate === 'modern'
-                    ? 'border-brand-300 bg-gradient-to-br from-white to-brand-50/40 dark:from-surface-900 dark:to-brand-950/20'
-                    : selectedTemplate === 'classic'
-                      ? 'border-amber-300 bg-amber-50/30 dark:bg-surface-900'
-                      : 'border-surface-200 bg-white dark:bg-surface-900'
-                )}
-              >
-                {imagePreviews[0] && (
-                  <img
-                    src={imagePreviews[0].url}
-                    alt="Cover"
-                    className="w-full h-56 object-cover rounded-xl"
-                  />
-                )}
-                <h3 className="text-heading-lg font-bold text-surface-900 dark:text-white">
-                  {generatedContent.title ||
-                    `${vehicleData.year} ${vehicleData.make} ${vehicleData.model}`.trim() ||
-                    (isAr ? 'عنوان الإعلان' : 'Vehicle Listing Headline')}
-                </h3>
-                <p className="text-body-sm text-surface-700 dark:text-surface-300 whitespace-pre-wrap">
-                  {generatedContent.description ||
-                    (isAr ? 'انتقل إلى خطوة المحتوى لتوليد وصف الإعلان.' : 'Generate copy in the Copy step.')}
+                <p className="mt-1 text-sm text-surface-500">
+                  {isAr ? 'هذه أمثلة للقوالب. افتح أي مثال لتكبيره، ثم اختره أو أغلق المعاينة.' : 'These are template examples. Open any sample to enlarge it, then choose it or close the preview.'}
                 </p>
+              </div>
+              <TemplateGallery
+                imageUrl={imagePreviews[0]?.url}
+                title={generatedContent.title || `${vehicleData.year} ${vehicleData.make} ${vehicleData.model}`.trim()}
+                description={generatedContent.description}
+                selectedTemplate={selectedTemplate}
+                onSelect={setSelectedTemplate}
+                isAr={isAr}
+              />
+              <div className="rounded-2xl border border-surface-200 bg-surface-50 p-4 dark:border-surface-700 dark:bg-surface-800/50">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm font-semibold text-surface-700 dark:text-surface-200">{isAr ? 'القالب المختار' : 'Selected template'}</span>
+                  <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">{selectedTemplate}</span>
+                </div>
+                <p className="mt-2 text-xs text-surface-500">{isAr ? 'اختيار القالب يحدد شكل بطاقة الإعلان في المعاينة والتصدير. لا يتم النشر الخارجي من هذه الخطوة.' : 'The selected template defines the ad card style for preview and export. This step does not publish externally.'}</p>
               </div>
             </div>
           )}
