@@ -37,3 +37,16 @@ test('SQLite graph cascades edge cleanup and scopes exports',()=>{
  assert.equal(graph.snapshot({userId:'u1'}).edges.length,0);
  database.close();
 });
+
+test('SQLite graph upserts only within the authenticated owner and workspace',()=>{
+ const database=new Database(':memory:');
+ const graph=new SqliteSmartGraphRepository(database);
+ const actor={userId:'u1',workspaceId:'w1'};
+ graph.upsertScopedNode({id:'task:1',type:'task',label:'First',data:{status:'queued'}},actor);
+ graph.upsertScopedNode({id:'task:1',type:'task',label:'Updated',data:{status:'running'}},actor);
+ assert.equal(graph.getNode('task:1',actor).label,'Updated');
+ assert.equal(graph.getNode('task:1',actor).data.status,'running');
+ assert.throws(()=>graph.upsertScopedNode({id:'task:1',type:'task',label:'Intrusion'}, {userId:'u2',workspaceId:'w2'}),/outside the authenticated scope/);
+ assert.equal(graph.getNode('task:1',actor).label,'Updated');
+ database.close();
+});

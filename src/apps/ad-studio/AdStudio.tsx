@@ -7,6 +7,7 @@ import { cn } from '@utils/cn';
 import { useLocaleTheme } from '@hooks/useLocaleTheme';
 import { useDealerWorkspace, consumeAdPrefill, AdDraft } from '@shared/stores/workspaceStore';
 import { taskRuntime, AssistantTask } from '@shared/runtime/taskRuntime';
+import { TemplateGallery } from './TemplateGallery';
 
 type StepId = 'data' | 'images' | 'content' | 'preview' | 'publish';
 
@@ -216,7 +217,37 @@ export const AdStudio = () => {
     setStatusNotice(isAr ? `تم تحميل المسودة: ${draft.title || draft.id}` : `Loaded draft: ${draft.title || draft.id}`);
   };
 
+  const handleExportVisualAd = async () => {
+    const xml = (value: string) => value.replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch] || ch));
+    let embeddedImage = '';
+    if (imagePreviews[0]?.url) {
+      try {
+        const response = await fetch(imagePreviews[0].url);
+        const blob = await response.blob();
+        embeddedImage = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      } catch { embeddedImage = ''; }
+    }
+    const title = xml(generatedContent.title || [vehicleData.year, vehicleData.make, vehicleData.model].filter(Boolean).join(' ') || (isAr ? 'إعلان سيارة' : 'Vehicle for sale'));
+    const description = xml(generatedContent.description || vehicleData.description || (isAr ? 'تواصل معنا لمعرفة التفاصيل' : 'Contact us for details'));
+    const price = xml(vehicleData.price ? `${vehicleData.price} ${isAr ? 'ر.س' : 'SAR'}` : '');
+    const background = selectedTemplate === 'classic' ? '#f4e7cf' : selectedTemplate === 'minimal' ? '#f1f5f9' : '#e0f2fe';
+    const accent = selectedTemplate === 'classic' ? '#92400e' : selectedTemplate === 'minimal' ? '#0f172a' : '#0369a1';
+    const image = embeddedImage ? `<image href="${embeddedImage}" x="70" y="170" width="940" height="420" preserveAspectRatio="xMidYMid slice"/>` : `<rect x="70" y="170" width="940" height="420" rx="28" fill="#cbd5e1"/><text x="540" y="390" text-anchor="middle" font-size="34" fill="#475569">${isAr ? 'أضف صورة المركبة' : 'Add vehicle photo'}</text>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1350" viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="${background}"/><rect x="34" y="34" width="1012" height="1282" rx="38" fill="#fff" opacity=".88"/><rect x="70" y="70" width="940" height="74" rx="18" fill="${accent}"/><text x="540" y="118" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" font-weight="700" fill="#fff">MSHKUR • ${isAr ? 'إعلان مركبة' : 'VEHICLE AD'}</text><defs><clipPath id="photo"><rect x="70" y="170" width="940" height="420" rx="28"/></clipPath></defs><g clip-path="url(#photo)">${image}</g><text x="90" y="680" font-family="Arial,sans-serif" font-size="54" font-weight="700" fill="#0f172a">${title}</text><text x="90" y="755" font-family="Arial,sans-serif" font-size="30" fill="#334155">${description.slice(0,150)}</text><rect x="70" y="930" width="940" height="150" rx="28" fill="${accent}"/><text x="540" y="1020" text-anchor="middle" font-family="Arial,sans-serif" font-size="58" font-weight="700" fill="#fff">${price || (isAr ? 'جاهزة للبيع' : 'AVAILABLE NOW')}</text><text x="540" y="1190" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="${accent}">${isAr ? 'للتواصل والاستفسار' : 'CONTACT FOR DETAILS'}</text></svg>`;
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a'); link.href = url;
+    link.download = `mshkur-ad-${selectedTemplate}-${Date.now()}.svg`; link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const handleExportListingPackage = () => {
+    void handleExportVisualAd();
     const payload = {
       exportedAt: new Date().toISOString(),
       template: selectedTemplate,
@@ -568,56 +599,29 @@ ${generatedContent.description}`);
           )}
 
           {step === 'preview' && (
-            <div className="card p-6 space-y-4">
-              <div className="flex items-center justify-between">
+            <div className="card p-4 sm:p-6 space-y-5">
+              <div>
                 <h2 className="text-heading-md font-bold text-surface-900 dark:text-white">
-                  {isAr ? 'معاينة بطاقة الإعلان' : 'Listing Card Preview'}
+                  {isAr ? 'معاينة الإعلان واختيار القالب' : 'Preview your ad and choose a template'}
                 </h2>
-                <div className="flex gap-1.5">
-                  {(['modern', 'classic', 'minimal'] as const).map(tpl => (
-                    <button
-                      key={tpl}
-                      type="button"
-                      onClick={() => setSelectedTemplate(tpl)}
-                      className={cn(
-                        'px-3 py-1.5 rounded-lg text-body-xs font-medium capitalize',
-                        selectedTemplate === tpl
-                          ? 'bg-brand-600 text-white'
-                          : 'bg-surface-100 dark:bg-surface-800 text-surface-600'
-                      )}
-                    >
-                      {tpl}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div
-                className={cn(
-                  'rounded-2xl border p-5 space-y-4',
-                  selectedTemplate === 'modern'
-                    ? 'border-brand-300 bg-gradient-to-br from-white to-brand-50/40 dark:from-surface-900 dark:to-brand-950/20'
-                    : selectedTemplate === 'classic'
-                      ? 'border-amber-300 bg-amber-50/30 dark:bg-surface-900'
-                      : 'border-surface-200 bg-white dark:bg-surface-900'
-                )}
-              >
-                {imagePreviews[0] && (
-                  <img
-                    src={imagePreviews[0].url}
-                    alt="Cover"
-                    className="w-full h-56 object-cover rounded-xl"
-                  />
-                )}
-                <h3 className="text-heading-lg font-bold text-surface-900 dark:text-white">
-                  {generatedContent.title ||
-                    `${vehicleData.year} ${vehicleData.make} ${vehicleData.model}`.trim() ||
-                    (isAr ? 'عنوان الإعلان' : 'Vehicle Listing Headline')}
-                </h3>
-                <p className="text-body-sm text-surface-700 dark:text-surface-300 whitespace-pre-wrap">
-                  {generatedContent.description ||
-                    (isAr ? 'انتقل إلى خطوة المحتوى لتوليد وصف الإعلان.' : 'Generate copy in the Copy step.')}
+                <p className="mt-1 text-sm text-surface-500">
+                  {isAr ? 'هذه أمثلة للقوالب. افتح أي مثال لتكبيره، ثم اختره أو أغلق المعاينة.' : 'These are template examples. Open any sample to enlarge it, then choose it or close the preview.'}
                 </p>
+              </div>
+              <TemplateGallery
+                imageUrl={imagePreviews[0]?.url}
+                title={generatedContent.title || `${vehicleData.year} ${vehicleData.make} ${vehicleData.model}`.trim()}
+                description={generatedContent.description}
+                selectedTemplate={selectedTemplate}
+                onSelect={setSelectedTemplate}
+                isAr={isAr}
+              />
+              <div className="rounded-2xl border border-surface-200 bg-surface-50 p-4 dark:border-surface-700 dark:bg-surface-800/50">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm font-semibold text-surface-700 dark:text-surface-200">{isAr ? 'القالب المختار' : 'Selected template'}</span>
+                  <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">{selectedTemplate}</span>
+                </div>
+                <p className="mt-2 text-xs text-surface-500">{isAr ? 'اختيار القالب يحدد شكل بطاقة الإعلان في المعاينة والتصدير. لا يتم النشر الخارجي من هذه الخطوة.' : 'The selected template defines the ad card style for preview and export. This step does not publish externally.'}</p>
               </div>
             </div>
           )}

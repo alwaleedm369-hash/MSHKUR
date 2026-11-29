@@ -7,8 +7,10 @@ import { cn } from '@utils/cn';
 import { useLocaleTheme } from '@hooks/useLocaleTheme';
 import { useAdminWorkspace } from '@shared/admin/adminStore';
 import { taskRuntime, AssistantTask } from '@shared/runtime/taskRuntime';
+import { FounderCommandCenter } from './FounderCommandCenter';
 
 type AdminSection =
+  | 'command'
   | 'rea'
   | 'agents'
   | 'tasks'
@@ -133,6 +135,7 @@ export const AdminBrowser = () => {
   };
 
   const navItems: { id: AdminSection; label: string; icon: typeof Shield }[] = [
+    { id: 'command', label: isAr ? 'مركز قيادة المالك' : 'Owner Command', icon: Bot },
     { id: 'rea', label: isAr ? 'استقبال REA والعزل' : 'REA & Sandbox', icon: Terminal },
     { id: 'agents', label: isAr ? 'الوكلاء' : 'Agents', icon: Bot },
     { id: 'tasks', label: isAr ? 'المهام والتدقيق' : 'Tasks & Audit', icon: ListTodo },
@@ -192,7 +195,11 @@ export const AdminBrowser = () => {
       </div>
 
       <div className="container-mshkur flex-1 py-6 px-4 space-y-6">
-        {section === 'rea' && (
+        {section === 'command' && (
+        <div className="container-mshkur w-full px-4 py-5 sm:px-6"><FounderCommandCenter isAr={isAr} /></div>
+      )}
+
+      {section === 'rea' && (
           <div className="grid gap-6 lg:grid-cols-2">
             <form onSubmit={handleReaSubmit} className="card p-6 space-y-4">
               <h2 className="text-heading-sm font-bold text-surface-900 dark:text-white">

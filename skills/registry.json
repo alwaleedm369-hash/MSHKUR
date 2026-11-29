@@ -162,5 +162,37 @@
     "cost": "local",
     "runtime": "workflow",
     "entrypoint": "docs:skills/founder/SKILL.md"
+  },
+  {
+    "id": "market-opportunity-research",
+    "name": "باحث فرص الدخل والسوق",
+    "category": "business-growth",
+    "version": "1.0.0",
+    "description": "بحث موثق عن فرص الإيراد وتوفير التكلفة والمنافسين، مع تقييم المخاطر وخطة اختبار صغيرة دون وعود مالية.",
+    "input": "market-scope-and-business-context",
+    "output": "evidence-backed-opportunity-report",
+    "permissions": [
+      "research:read",
+      "market:analyze"
+    ],
+    "cost": "research-dependent",
+    "runtime": "workflow",
+    "entrypoint": "docs:skills/market-opportunity-research/SKILL.md"
+  },
+  {
+    "id": "viral-growth-lab",
+    "name": "مختبر النمو والانتشار",
+    "category": "marketing-growth",
+    "version": "1.0.0",
+    "description": "بحث اتجاهات المحتوى وصياغة أفكار أصلية وتجارب نمو قابلة للقياس وفق سياسات المنصات.",
+    "input": "audience-platform-and-growth-goal",
+    "output": "growth-experiment-and-content-pack",
+    "permissions": [
+      "research:read",
+      "marketing:analyze"
+    ],
+    "cost": "research-dependent",
+    "runtime": "workflow",
+    "entrypoint": "docs:skills/viral-growth-lab/SKILL.md"
   }
 ]

@@ -140,6 +140,25 @@ CREATE TABLE IF NOT EXISTS daily_usage (
   action_key TEXT NOT NULL, used_count INTEGER NOT NULL DEFAULT 0,
   UNIQUE(tenant_id,user_id,usage_date,action_key)
 );
+
+CREATE TABLE IF NOT EXISTS growth_experiments (
+  id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+  created_by TEXT NOT NULL REFERENCES users(id), title TEXT NOT NULL, hypothesis TEXT NOT NULL,
+  channel TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('planned','running','completed','stopped')),
+  baseline_json TEXT NOT NULL DEFAULT '{}', result_json TEXT NOT NULL DEFAULT '{}',
+  started_at TEXT, ended_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_growth_experiments_tenant ON growth_experiments(tenant_id,created_at DESC);
+CREATE TABLE IF NOT EXISTS growth_revenue (
+  id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+  experiment_id TEXT REFERENCES growth_experiments(id) ON DELETE SET NULL,
+  created_by TEXT NOT NULL REFERENCES users(id), amount_sar REAL NOT NULL CHECK(amount_sar >= 0),
+  source TEXT NOT NULL, reference TEXT NOT NULL, evidence_url TEXT,
+  status TEXT NOT NULL CHECK(status IN ('pending','verified','rejected')),
+  occurred_at TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+  UNIQUE(tenant_id,source,reference)
+);
+CREATE INDEX IF NOT EXISTS idx_growth_revenue_tenant ON growth_revenue(tenant_id,status,occurred_at DESC);
 `);
 try { db.exec("ALTER TABLE tenants ADD COLUMN tenant_type TEXT NOT NULL DEFAULT 'dealer'"); } catch (error) { if (!String(error.message).includes('duplicate column')) throw error; }
 export function nowIso() { return new Date().toISOString(); }
