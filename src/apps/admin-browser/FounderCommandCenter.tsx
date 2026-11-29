@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Activity, Bot, CheckCircle2, Clock3, ShieldCheck, Sparkles, Users, XCircle } from 'lucide-react';
+import { Activity, Bot, Clock3, ShieldCheck, Sparkles } from 'lucide-react';
 import { taskRuntime, AssistantTask } from '@shared/runtime/taskRuntime';
 import { projectTaskToSmartGraph } from '@shared/graph/taskGraphProjection';
 
