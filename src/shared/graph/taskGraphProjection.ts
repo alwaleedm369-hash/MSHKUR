@@ -1,7 +1,6 @@
 import { InMemorySmartGraphRepository } from './smartGraph.mjs';
 import type { AssistantTask } from '@shared/runtime/taskRuntime';
 
-const STORAGE_KEY = 'mshkur-smart-graph-task-projection-v1';
 const OWNER = 'workspace-owner';
 const WORKSPACE = 'mshkur-founder-workspace';
 let graph: InMemorySmartGraphRepository | null = null;
@@ -9,15 +8,6 @@ let graph: InMemorySmartGraphRepository | null = null;
 function getGraph() {
   if (graph) return graph;
   graph = new InMemorySmartGraphRepository();
-  try {
-    const snapshot = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"nodes":[],"edges":[]}');
-    for (const node of snapshot.nodes ?? []) {
-      try { graph.addNode(node); } catch { /* already projected */ }
-    }
-    for (const edge of snapshot.edges ?? []) {
-      try { graph.addEdge(edge); } catch { /* endpoint or duplicate guard */ }
-    }
-  } catch { /* first run or unavailable storage */ }
   return graph;
 }
 
@@ -49,8 +39,8 @@ export function projectTaskToSmartGraph(task: AssistantTask) {
     link(`task-approval:${task.taskId}:${task.pendingApproval.approvalId}`,'REQUIRES_APPROVAL',taskId,id);
   }
   const snapshot=repo.snapshot(actor);
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch { /* server remains authoritative when signed in */ }
-  // Authenticated server sync is the durable source; local projection remains an offline fallback.
+  // Keep the browser projection in memory only: never reuse another account's local snapshot after sign-out.
+  // Authenticated SQLite is the durable source; this in-memory graph is only a temporary offline fallback.
   if (typeof fetch !== 'undefined') {
     void fetch('/api/graph/sync', {
       method:'POST',
