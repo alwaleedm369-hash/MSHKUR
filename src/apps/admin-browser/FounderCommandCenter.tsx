@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Activity, Bot, CheckCircle2, Clock3, ShieldCheck, Sparkles, Users, XCircle } from 'lucide-react';
 import { taskRuntime, AssistantTask } from '@shared/runtime/taskRuntime';
-import { cn } from '@utils/cn';
+import { projectTaskToSmartGraph } from '@shared/graph/taskGraphProjection';
 
 const statusLabel: Record<string,string> = {
   intake:'استلام', needs_clarification:'يحتاج توضيح', planned:'مخطط', awaiting_approval:'بانتظار موافقتك',
@@ -16,6 +16,7 @@ export function FounderCommandCenter({ isAr = true }: { isAr?: boolean }) {
   const [notice,setNotice] = useState('');
   const refresh = useCallback(async()=>{ await taskRuntime.initialize(); setTasks(taskRuntime.listTasks().slice(0,30)); },[]);
   useEffect(()=>{ void refresh(); },[refresh]);
+  useEffect(()=>{ for (const task of tasks) { try { projectTaskToSmartGraph(task); } catch { /* graph projection never blocks task control */ } } },[tasks]);
   const pending = useMemo(()=>tasks.filter(t=>t.status==='awaiting_approval'),[tasks]);
   const running = useMemo(()=>tasks.filter(t=>['running','planned','intake'].includes(t.status)),[tasks]);
   const submit = async()=> {
