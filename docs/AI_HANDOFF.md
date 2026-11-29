@@ -1,17 +1,25 @@
 # MSHKUR — تسليم العمل للوكيل التالي
 
-**آخر تحديث:** 27 نوفمبر 2026  
+**آخر تحديث:** 29 نوفمبر 2026  
 **الفرع الأساسي:** `main`  
-**آخر commit منشور:** `9b9023537b9c60073fd0a79b366a2e4cc30f6bf3`
+**آخر commit:** `dcb100d010a85744972cdd1bb2d473768f9a108f`  
+**آخر دمج:** PR #60 — Photo-first Home UX  
+**دليل تسليم شامل:** [AI_MODEL_HANDOFF_AR.md](AI_MODEL_HANDOFF_AR.md)
 
-## الحالة الحالية
+## الحالة الحالية — 29 نوفمبر 2026
 
-- تم دمج Founder Skill في PR #46.
-- إصلاحات TypeScript/PostCSS واعتماد BG0 في PR #49.
-- إصلاح تثبيت CI والنشر في PR #50.
-- نجح CI، ونجح build، ونجحت 87 حالة اختبار وفق سجل النسخة.
-- نجح GitHub Pages deployment: https://alwaleedm369-hash.github.io/MSHKUR/
-- هذا يثبت بناء ونشر الواجهة، وليس اختباراً بصرياً على أجهزة فعلية أو اعتماد جودة تجارية.
+- تم دمج PR #60 في main: واجهة Photo Studio أولاً، إزالة الشعار والتنقل السفلي، مستكشف الخدمات، توثيق حالات الاتصال، وإضافة اختبارات UX.
+- فحوص PR الأربعة نجحت على رأس PR قبل الدمج: verify، AIBG، Vehicle Studio، Smart Graph.
+- تحقق GitHub Pages للـcommit الجديد يجب تأكيده من Actions؛ آخر نشر مؤكد قبل الدمج كان للـcommit السابق.
+- فحص Vercel كان pending بعد الدمج؛ لا تدّعِ أن Vercel نشر النسخة الجديدة قبل التحقق.
+- لا يوجد زوج صور موثق لنفس السيارة قبل/بعد ضمن الأصول التي أمكن الوصول إليها؛ لا تعرض صوراً بديلة كدليل.
+
+## الروابط
+- المستودع: https://github.com/alwaleedm369-hash/MSHKUR
+- GitHub Pages: https://alwaleedm369-hash.github.io/MSHKUR/
+- Vercel project: https://vercel.com/alwaleedm369-5746/mshkur
+- PR #60: https://github.com/alwaleedm369-hash/MSHKUR/pull/60
+
 
 ## مراجعة المالك للنسخة الأولى
 
