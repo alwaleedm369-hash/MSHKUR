@@ -3,6 +3,7 @@ name: Deploy MSHKUR to GitHub Pages
 on:
   push:
     branches:
+      - main
       - feat/mobile-ad-template-gallery-founder-ops
   workflow_dispatch:
 
