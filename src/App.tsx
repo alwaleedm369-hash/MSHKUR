@@ -9,12 +9,12 @@ import {
 } from 'lucide-react';
 
 type Locale = 'en' | 'ar';
-type Screen = 'studio' | 'assistant' | 'library' | 'tasks' | 'team' | 'profile' | 'settings';
+type Screen = 'studio' | 'services' | 'assistant' | 'library' | 'tasks' | 'team' | 'profile' | 'settings';
 type Photo = { id: string; file: File; url: string; processedBlob?: Blob; processedUrl?: string; processedBackground?: 'white' | 'transparent'; cutoutBlob?: Blob; processingState?: 'queued' | 'processing' | 'ready' | 'needs-review' | 'failed'; processingError?: string; approved?: boolean };
 
 const messages = {
   en: {
-    studio: 'Studio', assistant: 'MSHKUR AI', library: 'My work', tasks: 'Tasks', profile: 'Profile', settings: 'Settings',
+    studio: 'Studio', services: 'Explore services', assistant: 'MSHKUR AI', library: 'My work', tasks: 'Tasks', profile: 'Profile', settings: 'Settings',
     title: 'Perfect Car Photos', subtitle: 'Clean, consistent vehicle images start here.',
     uploadTitle: 'Bring your car photo', uploadHint: 'Choose from your gallery or take a new photo.',
     gallery: 'Choose photo', camera: 'Take photo', formats: 'JPG, PNG or WEBP · Up to 20 MB each',
@@ -45,7 +45,7 @@ const messages = {
     downloadResult: 'Download result', reset: 'Start over', processingNote: 'Keep this tab open while the model runs.', batchWarning: 'Some images need visual review before export.', command: 'AIBG commands', commandHint: 'REMOVE/ 0.1,0.2,0.2,0.3', runCommand: 'Apply command', commandNeedsCutout: 'Run background removal first to enable mask commands.', commandApplied: 'Command applied.', approve: 'Approve result', approved: 'Approved for export', approvalRequired: 'Review and approve this image before downloading.'
   },
   ar: {
-    studio: 'الاستوديو', assistant: 'مشكور iAI', library: 'أعمالي', tasks: 'المهام', profile: 'شخصيتي', settings: 'الإعدادات',
+    studio: 'الاستوديو', services: 'استكشف الخدمات', assistant: 'مشكور iAI', library: 'أعمالي', tasks: 'المهام', profile: 'شخصيتي', settings: 'الإعدادات',
     title: 'صور سيارات احترافية', subtitle: 'ابدأ بصور سيارات نظيفة ومتناسقة.',
     uploadTitle: 'أضف صورة السيارة', uploadHint: 'اختر صورة من المعرض أو التقط صورة جديدة.',
     gallery: 'اختيار صورة', camera: 'التقاط صورة', formats: 'JPG أو PNG أو WEBP · حتى 20 ميجابايت للصورة',
@@ -120,7 +120,7 @@ async function normalizeVehicleOutput(input: Blob, background: 'white' | 'transp
 
 export default function App() {
   const [locale, setLocale] = useState<Locale>(() => localStorage.getItem('mshkur.locale') === 'ar' ? 'ar' : 'en');
-  const [screen, setScreen] = useState<Screen>('assistant');
+  const [screen, setScreen] = useState<Screen>('studio');
   const [assistantPrompt, setAssistantPrompt] = useState('');
   const [assistantReply, setAssistantReply] = useState('');
   const [profileName, setProfileName] = useState(() => localStorage.getItem('mshkur.profile.name') || 'مساعدي');
@@ -386,9 +386,7 @@ export default function App() {
   return (
     <div className={`app-shell ${isArabic ? 'rtl' : ''}`} dir={isArabic ? 'rtl' : 'ltr'}>
       <header className="topbar">
-        <button className="brand" onClick={() => goTo('studio')} aria-label="MSHKUR home">
-          <CarMark /><span>mshkur<span className="brand-period">.</span></span>
-        </button>
+        <div className="topbar-spacer" aria-hidden="true" />
         <div className="top-actions">
           <button className="language-toggle" onClick={() => setLocale(isArabic ? 'en' : 'ar')} aria-label={t('language')}>
             <Globe2 size={17} /><span>{isArabic ? 'English' : 'العربية'}</span>
@@ -401,8 +399,8 @@ export default function App() {
 
       {menuOpen && <div className="menu-backdrop" onClick={() => setMenuOpen(false)}>
         <nav className="menu-sheet" onClick={event => event.stopPropagation()}>
-          <div className="menu-sheet-head"><strong>MSHKUR</strong><button onClick={() => setMenuOpen(false)} aria-label={t('close')}><X size={19}/></button></div>
-          {(['assistant', 'studio', 'tasks', 'library', 'profile', 'settings'] as Screen[]).map(item =>
+          <div className="menu-sheet-head"><strong>{isArabic ? 'القائمة' : 'Menu'}</strong><button onClick={() => setMenuOpen(false)} aria-label={t('close')}><X size={19}/></button></div>
+          {(['services', 'assistant', 'studio', 'tasks', 'library', 'profile', 'settings'] as Screen[]).map(item =>
             <button key={item} className={`menu-link ${screen === item ? 'active' : ''}`} onClick={() => goTo(item)}>
               <span>{t(item as Key)}</span><ArrowUpRight size={17}/>
             </button>
@@ -411,13 +409,12 @@ export default function App() {
         </nav>
       </div>}
 
-      <nav className="workspace-dock" aria-label={isArabic ? 'التنقل الرئيسي' : 'Main navigation'}>{([{id:'assistant' as Screen,icon:Sparkles,label:isArabic?'الرئيسية':'Home'},{id:'tasks' as Screen,icon:Check,label:isArabic?'المهام':'Tasks'},{id:'studio' as Screen,icon:CarFront,label:isArabic?'الاستوديو':'Studio'},{id:'library' as Screen,icon:Images,label:isArabic?'أعمالي':'Library'},{id:'profile' as Screen,icon:Globe2,label:isArabic?'شخصيتي':'Profile'}]).map(item=><button key={item.id} className={screen===item.id?'active':''} onClick={()=>goTo(item.id)}><item.icon size={18}/><span>{item.label}</span></button>)}</nav>
 
       <main className="main-content">
         {screen === 'studio' && <>
-          <section className="intro-row">
-            <div><span className="eyebrow">VEHICLE PHOTO STUDIO</span><h1>{t('title')}</h1><p>{t('subtitle')}</p></div>
-            <span className="studio-index">01 / 04</span>
+          <section className="intro-row compact-hero">
+            <div><span className="eyebrow">{isArabic ? 'مساحة الصور' : 'PHOTO WORKSPACE'}</span><h1>{isArabic ? 'جهّز صورة سيارتك' : 'Prepare your car photo'}</h1><p>{isArabic ? 'أضف صورة واحدة وابدأ بتحويلها إلى صورة جاهزة للعرض.' : 'Add a photo and turn it into a clean, listing-ready image.'}</p></div>
+            <button className="explore-services" onClick={() => goTo('services')}>{isArabic ? 'استكشف الخدمات' : 'Explore services'} <ArrowUpRight size={16}/></button>
           </section>
 
           <section className={`workbench ${activePhoto ? 'has-photo' : ''}`}>
@@ -441,14 +438,7 @@ export default function App() {
                     <button className="button-secondary" onClick={() => cameraRef.current?.click()}><Camera size={18}/>{t('camera')}</button>
                   </div>
                   <small>{t('formats')}</small>
-                  <div className="visual-inspiration" aria-label={isArabic ? 'أمثلة مرئية للنتائج' : 'Visual result examples'}>
-                    <div className="visual-inspiration-title">{isArabic ? 'شاهد ما يمكنك إنجازه' : 'See what you can create'}</div>
-                    <div className="visual-inspiration-grid">
-                      <figure><img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=420&q=80" alt={isArabic ? 'سيارة جاهزة بخلفية نظيفة' : 'Car with a clean studio look'} loading="lazy"/><figcaption>{isArabic ? 'صورة جاهزة للإعلان' : 'Listing-ready photo'}</figcaption></figure>
-                      <figure><img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=420&q=80" alt={isArabic ? 'تفاصيل سيارة' : 'Vehicle detail'} loading="lazy"/><figcaption>{isArabic ? 'تفاصيل أوضح' : 'Sharper details'}</figcaption></figure>
-                      <figure><img src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=420&q=80" alt={isArabic ? 'سيارة في مشهد خارجي' : 'Car in an outdoor scene'} loading="lazy"/><figcaption>{isArabic ? 'خلفية موحدة' : 'Consistent background'}</figcaption></figure>
-                    </div>
-                  </div>
+
                 </div>}
               </div>
 
@@ -504,6 +494,42 @@ export default function App() {
             </aside>}
           </section>
         </>}
+
+        {screen === 'services' && <section className="secondary-screen services-screen">
+          <span className="eyebrow">{isArabic ? 'مساحة الخدمات' : 'SERVICE EXPLORER'}</span>
+          <h1>{isArabic ? 'ماذا تريد أن تنجز؟' : 'What would you like to create?'}</h1>
+          <p>{isArabic ? 'اختر مساحة العمل المناسبة. الخدمات غير المتصلة موضحة بوضوح ولن تبدأ قبل اكتمال ربطها.' : 'Choose a workspace. Services that are not connected are clearly marked and will not start until ready.'}</p>
+          <div className="service-catalog">
+            <article className="service-card service-card-active">
+              <span className="service-icon"><CarFront size={22}/></span>
+              <span className="eyebrow">{isArabic ? 'متاح الآن' : 'AVAILABLE NOW'}</span>
+              <h2>{isArabic ? 'استوديو صور السيارات' : 'Vehicle Photo Studio'}</h2>
+              <p>{isArabic ? 'أضف صورة، أزل الخلفية محلياً، راجع النتيجة ثم نزّلها.' : 'Add a photo, remove its background locally, review the result and download it.'}</p>
+              <button className="button-primary" onClick={() => goTo('studio')}>{isArabic ? 'افتح الاستوديو' : 'Open Photo Studio'} <ArrowUpRight size={16}/></button>
+            </article>
+            <article className="service-card">
+              <span className="service-icon"><Images size={22}/></span>
+              <span className="eyebrow">{isArabic ? 'قيد التجهيز' : 'IN PREPARATION'}</span>
+              <h2>{isArabic ? 'استوديو الإعلانات' : 'Ad Studio'}</h2>
+              <p>{isArabic ? 'إنشاء إعلان ونشرة من بيانات السيارة والصور المعتمدة، مع مراجعة قبل التصدير.' : 'Create listings and marketing assets from verified vehicle data and approved photos.'}</p>
+              <span className="planned-tag">{isArabic ? 'غير متصل بعد' : 'Not connected yet'}</span>
+            </article>
+            <article className="service-card">
+              <span className="service-icon"><Globe2 size={22}/></span>
+              <span className="eyebrow">{isArabic ? 'قيد التجهيز' : 'IN PREPARATION'}</span>
+              <h2>{isArabic ? 'المعارض والمخزون' : 'Dealers & Inventory'}</h2>
+              <p>{isArabic ? 'مساحة للمعارض والسيارات والعملاء والعمليات اليومية.' : 'A workspace for showrooms, vehicles, customers and daily operations.'}</p>
+              <span className="planned-tag">{isArabic ? 'غير متصل بعد' : 'Not connected yet'}</span>
+            </article>
+            <article className="service-card">
+              <span className="service-icon"><Sparkles size={22}/></span>
+              <span className="eyebrow">{isArabic ? 'مساعد محدود' : 'LIMITED ASSISTANT'}</span>
+              <h2>{isArabic ? 'المساعد الذكي' : 'Smart Assistant'}</h2>
+              <p>{isArabic ? 'مساعدة سياقية وإجراءات صور محدودة داخل مساحة العمل.' : 'Contextual guidance and limited photo actions inside the workspace.'}</p>
+              <button className="button-secondary" onClick={() => goTo('assistant')}>{isArabic ? 'افتح المساعد' : 'Open assistant'} <ArrowUpRight size={16}/></button>
+            </article>
+          </div>
+        </section>}
 
         {screen === 'assistant' && <section className="assistant-home" aria-label={isArabic ? 'مشكور الذكي' : 'MSHKUR smart workspace'}>
           <div className="assistant-hero"><div className="assistant-hero-copy">
