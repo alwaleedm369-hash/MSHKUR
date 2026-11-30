@@ -332,3 +332,60 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .assistant-quick-actions button:active{transform:scale(.97)}
 .assistant-quick-actions button:focus-visible,.assistant-composer-foot button:focus-visible{outline:3px solid #8178ed55;outline-offset:2px}
 @media(max-width:760px){.assistant-quick-actions{gap:7px}.assistant-quick-actions button{min-height:42px;padding:0 12px;font-size:10px}}
+
+
+/* Focused car background-removal experience */
+:root{background:#fff;--paper:#fff}
+html,body{background-color:#fff}
+body{background-image:radial-gradient(rgba(34,45,38,.045) .65px,transparent .65px);background-size:18px 18px}
+.main-content{max-width:1120px}
+.compact-hero{margin-bottom:18px}
+.compact-hero h1{letter-spacing:-1.5px}
+.photo-canvas{background:#fff;border-color:#edf0ec;box-shadow:0 14px 42px rgba(30,42,32,.055);min-height:340px}
+.empty-canvas{min-height:340px;background:#fff;justify-content:center;gap:8px}
+.car-hero-preview{position:relative;width:min(100%,560px);height:clamp(180px,34vw,290px);margin:0 auto 12px;border:1px solid #edf0ec;border-radius:18px;overflow:hidden;background:#f8faf8}
+.car-hero-preview img{width:100%;height:100%;object-fit:cover;object-position:center 58%;display:block}
+.car-hero-preview:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(16,24,19,.28));pointer-events:none}
+.car-hero-preview>span{position:absolute;z-index:1;bottom:12px;inset-inline-start:14px;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.9);color:#536258;font-size:9px;font-weight:750;letter-spacing:1px}
+.empty-canvas>strong{font-size:18px}
+.empty-canvas>p{margin:0 0 10px}
+.photo-canvas.with-image{background:#fff}
+.result-stage{position:relative;width:100%;min-height:340px;display:grid;place-items:center;background:#fff}
+.result-stage .vehicle-preview{width:100%;height:100%;min-height:340px;max-height:620px;object-fit:contain;background:#fff}
+.result-stage-label{position:absolute;top:14px;inset-inline-start:14px;display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid #e5eee7;border-radius:99px;background:rgba(255,255,255,.94);color:#3d7451;font-size:10px;font-weight:700}
+.photo-strip{padding-top:13px}
+.thumb-list{gap:9px}
+.photo-thumb,.add-thumb{width:62px;height:58px;border-radius:12px}
+.edit-panel{border-color:#edf0ec;box-shadow:0 8px 26px rgba(30,42,32,.035)}
+.result-toolbar{margin-top:15px;padding:17px;border:1px solid #e8ede8;border-radius:17px;background:#fff;box-shadow:0 8px 26px rgba(30,42,32,.035)}
+.result-toolbar-heading{display:grid;gap:4px;margin-bottom:13px}
+.result-toolbar-heading strong{font-size:15px;color:#263229}
+.result-toolbar-heading small{font-size:10px;color:#89938b}
+.result-actions-four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+.result-actions-four button{min-width:0;min-height:58px;flex-direction:column;gap:5px;padding:7px 4px;border-color:#e9eee9;border-radius:12px;background:#fff;color:#526157;font-size:10px;font-weight:700}
+.result-actions-four button svg{color:#4c7859}
+.customize-backdrop{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;padding:18px;background:rgba(25,34,28,.28);backdrop-filter:blur(3px)}
+.customize-sheet{width:min(100%,620px);max-height:min(72vh,560px);overflow:auto;padding:13px 18px max(20px,env(safe-area-inset-bottom));border:1px solid #e8ede8;border-radius:22px 22px 16px 16px;background:#fff;box-shadow:0 -12px 50px rgba(25,35,28,.14)}
+.customize-sheet-handle{width:38px;height:4px;border-radius:99px;background:#dce3dc;margin:0 auto 15px}
+.customize-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.customize-sheet-head>div{display:grid;gap:4px}
+.customize-sheet-head strong{font-size:16px;color:#27332a}
+.customize-sheet-head small{font-size:10px;color:#879188}
+.customize-sheet-head>button{width:36px;height:36px;border:1px solid #e8ede8;border-radius:11px;background:#fff;color:#69766c;display:grid;place-items:center}
+.customize-sheet .background-options{grid-template-columns:1fr 1fr}
+.customize-sheet .remove-button{margin-top:16px}
+@media(max-width:640px){
+ .main-content{padding:22px 14px 100px}
+ .intro-row.compact-hero{align-items:flex-start}
+ .intro-row.compact-hero h1{font-size:30px;line-height:1.2;margin:9px 0 6px}
+ .intro-row.compact-hero p{font-size:11px}
+ .explore-services{font-size:0;width:38px;min-width:38px;padding:0;justify-content:center}
+ .photo-canvas,.empty-canvas,.result-stage{min-height:280px}
+ .car-hero-preview{height:190px;border-radius:15px}
+ .result-stage .vehicle-preview{min-height:280px}
+ .result-toolbar{padding:14px}
+ .result-actions-four{gap:6px}
+ .result-actions-four button{min-height:56px;font-size:9px}
+ .customize-backdrop{padding:0}
+ .customize-sheet{width:100%;max-height:76vh;border-radius:22px 22px 0 0;padding-inline:16px}
+}
