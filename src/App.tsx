@@ -4,7 +4,7 @@ import { applyAlphaRegion, getCenteredSubjectPlacement, getGroundedSubjectPlacem
 import { runVehicleBatch } from './vehicleBatchPipeline.mjs';
 import {
   ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUpRight, Camera, CarFront, Check, ChevronDown,
-  CircleHelp, Globe2, ImagePlus, Images, Menu, Play, RotateCcw,
+  CircleHelp, Globe2, ImagePlus, Images, Menu, Play, RotateCcw, Share2,
   SlidersHorizontal, Sparkles, X
 } from 'lucide-react';
 
@@ -129,6 +129,8 @@ export default function App() {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [background, setBackground] = useState<'white' | 'transparent'>('white');
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [draftBackground, setDraftBackground] = useState<'white' | 'transparent'>('white');
   const [resultUrl, setResultUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [processStatus, setProcessStatus] = useState('');
@@ -201,7 +203,8 @@ export default function App() {
   function importPhotos(event: ChangeEvent<HTMLInputElement>) {
     const incoming = Array.from(event.target.files ?? []);
     if (!incoming.length) { setAutoProcessAfterUpload(false); return; }
-    const valid = incoming.filter(file => ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) && file.size <= 20 * 1024 * 1024);
+    const valid = incoming.filter(file => ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) && file.size <= 20 * 1024 * 1024).slice(0, Math.max(0, 6 - photosRef.current.length));
+    if (incoming.length > valid.length && photosRef.current.length + valid.length >= 6) setNotice(isArabic ? 'الحد الأقصى 6 صور لكل جلسة.' : 'You can add up to 6 photos per session.');
     if (valid.length !== incoming.length) setNotice(t('imageError'));
     if (valid.length) {
       const added = valid.map(file => ({ id: crypto.randomUUID(), file, url: URL.createObjectURL(file) }));
@@ -421,17 +424,11 @@ export default function App() {
             <div className="canvas-column">
               <div className="section-head"><span>{t('preview')}</span><span className="ready-state"><i />{activePhoto ? t('ready') : '01 — START'}</span></div>
               <div className={`photo-canvas ${activePhoto ? 'with-image' : ''} ${resultUrl ? 'comparison-canvas' : ''}`}>
-                {activePhoto ? resultUrl ? <div className="comparison-stage" ref={sliderRef} onPointerDown={event => { sliderDragging.current = true; event.currentTarget.setPointerCapture(event.pointerId); updateSlider(event.clientX); }} onPointerMove={event => { if (sliderDragging.current) updateSlider(event.clientX); }} onPointerUp={() => { sliderDragging.current = false; }} onPointerCancel={() => { sliderDragging.current = false; }}>
-                  <img src={activePhoto.url} alt={t('original')} className="compare-image compare-original" draggable={false}/>
-                  <div className="compare-after-clip" style={{clipPath: `inset(0 ${100-sliderPosition}% 0 0)`}}><img src={resultUrl} alt={t('processed')} className="compare-image" draggable={false}/></div>
-                  <div className="compare-divider" style={{left: `${sliderPosition}%`}}><span>↔</span></div>
-                  <span className="compare-label compare-before">{t('before')}</span><span className="compare-label compare-after">{t('after')}</span>
-                  <input className="compare-range" aria-label={t('dragHint')} onPointerDown={event => event.stopPropagation()} type="range" min="0" max="100" value={sliderPosition} onChange={event => setSliderPosition(Number(event.target.value))}/>
-                </div> : <>
+                {activePhoto ? resultUrl ? <div className="result-stage"><img src={resultUrl} alt={t('processed')} className="vehicle-preview"/><span className="result-stage-label"><Check size={14}/>{t('processed')}</span></div> : <>
                   <img src={activePhoto.url} alt={activePhoto.file.name} className="vehicle-preview" />
                   <div className="image-overlay"><span>{activePhoto.file.name}</span><button disabled={busy} onClick={() => removePhoto(activePhoto.id)} aria-label={t('removePhoto')}><X size={16}/></button></div>
                 </> : <div className="empty-canvas">
-                  <div className="car-outline"><CarFront size={72} strokeWidth={1.1}/></div>
+                  <div className="car-hero-preview"><img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1100&q=85" alt={isArabic ? "مثال لصورة سيارة بخلفيتها الأصلية" : "Example car photo with its original background"} loading="lazy"/><span>{isArabic ? "الصورة الأصلية" : "ORIGINAL PHOTO"}</span></div>
                   <strong>{t('uploadTitle')}</strong><p>{t('uploadHint')}</p>
                   <div className="upload-actions">
                     <button className="button-primary" onClick={() => galleryRef.current?.click()}><ImagePlus size={18}/>{t('gallery')}</button>
@@ -462,16 +459,25 @@ export default function App() {
                 <p className="processing-note">{t('processingHint')}</p>
                 {processError && <div className="notice" role="alert">{processError}</div>}
               </div>}
-              {activePhoto && resultUrl && <div className="edit-panel result-panel">
-                <div className="panel-top"><div><span className="eyebrow">{t('processed')}</span><strong>{t('resultReady')}</strong></div><span className="panel-icon"><Check size={18}/></span></div>
-                <div className="aibg-command-panel">
-                  <label className="eyebrow" htmlFor="aibg-command">{t('command')}</label>
-                  <div className="aibg-command-row">
-                    <input id="aibg-command" value={commandText} onChange={event => setCommandText(event.target.value)} placeholder={t('commandHint')} />
-                    <button className="button-secondary" onClick={executeImageCommand} disabled={busy || !commandText.trim()}>{t('runCommand')}</button>
-                  </div>
+              {activePhoto && resultUrl && <section className="result-toolbar" aria-label={isArabic ? 'إجراءات النتيجة' : 'Result actions'}>
+                <div className="result-toolbar-heading"><strong>{t('resultReady')}</strong><small>{isArabic ? 'راجع النتيجة ثم اختر الإجراء المناسب' : 'Review your result and choose what to do next'}</small></div>
+                <div className="result-actions result-actions-four">
+                  <button className="button-secondary" onClick={() => { setDraftBackground(background); setCustomizeOpen(true); }} disabled={!activePhoto.cutoutBlob}><SlidersHorizontal size={18}/>{isArabic ? 'تخصيص' : 'Customize'}</button>
+                  <button className="button-secondary" onClick={() => { if (!resultUrl) return; setPhotos(current => current.map(photo => photo.id === activePhoto.id ? { ...photo, approved: true } : photo)); const anchor = document.createElement('a'); anchor.href = resultUrl; anchor.download = activePhoto.file.name.replace(/\\.[^/.]+$/, '') + (background === 'white' ? '-white-background.png' : '-transparent.png'); document.body.appendChild(anchor); anchor.click(); anchor.remove(); }}><ArrowDownToLine size={18}/>{isArabic ? 'حفظ' : 'Save'}</button>
+                  <button className="button-secondary" onClick={() => { setPhotos(current => current.map(photo => photo.id === activePhoto.id ? { ...photo, processedBlob: undefined, processedUrl: undefined, processedBackground: undefined, cutoutBlob: undefined, approved: false, processingState: undefined } : photo)); if (activePhoto.processedUrl) URL.revokeObjectURL(activePhoto.processedUrl); setResultUrl(null); setProcessStatus(''); setCustomizeOpen(false); }}><RotateCcw size={18}/>{isArabic ? 'إعادة' : 'Retry'}</button>
+                  <button className="button-secondary" onClick={async () => { try { const file = new File([activePhoto.processedBlob!], 'mshkur-car.png', { type: 'image/png' }); if (navigator.share && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'MSHKUR' }); else { setNotice(isArabic ? 'المشاركة المباشرة غير متاحة في هذا المتصفح.' : 'Direct sharing is unavailable in this browser.'); } } catch (error) { if (error instanceof Error && error.name !== 'AbortError') setNotice(isArabic ? 'تعذرت المشاركة من هذا المتصفح.' : 'Sharing is unavailable in this browser.'); } }}><Share2 size={18}/>{isArabic ? 'مشاركة' : 'Share'}</button>
                 </div>
-                <div className="result-actions"><button className="button-secondary" onClick={() => setPhotos(current => current.map(photo => photo.id === activePhoto.id ? { ...photo, approved: true } : photo))} disabled={!!activePhoto.approved}><Check size={17}/>{activePhoto.approved ? t('approved') : t('approve')}</button><button className="remove-button" onClick={downloadResult} disabled={!activePhoto.approved}><ArrowDownToLine size={18}/>{t('downloadResult')}</button><button className="button-secondary" onClick={() => {if (activePhoto.processedUrl) URL.revokeObjectURL(activePhoto.processedUrl);setResultUrl(null);setPhotos(current => current.map(photo => photo.id === activePhoto.id ? { ...photo, processedBlob: undefined, processedUrl: undefined, processedBackground: undefined, cutoutBlob: undefined, approved: false } : photo));deletePhotoRecord(activePhoto.id).then(() => savePhotoRecord({ id: activePhoto.id, name: activePhoto.file.name, type: activePhoto.file.type, lastModified: activePhoto.file.lastModified, original: activePhoto.file, updatedAt: Date.now() })).catch(error => console.warn('Could not reset saved result:', error));setProcessStatus('');}}><RotateCcw size={17}/>{t('reset')}</button></div>
+              </section>}
+              {customizeOpen && activePhoto?.cutoutBlob && <div className="customize-backdrop" onClick={() => setCustomizeOpen(false)}>
+                <section className="customize-sheet" role="dialog" aria-modal="true" aria-label={isArabic ? 'تخصيص النتيجة' : 'Customize result'} onClick={event => event.stopPropagation()}>
+                  <div className="customize-sheet-handle"/>
+                  <div className="customize-sheet-head"><div><strong>{isArabic ? 'تخصيص الصورة' : 'Customize image'}</strong><small>{isArabic ? 'غيّر الخلفية ثم طبّق التعديل على المعاينة' : 'Choose a background and apply it to the preview'}</small></div><button onClick={() => setCustomizeOpen(false)} aria-label={t('close')}><X size={19}/></button></div>
+                  <div className="background-options">
+                    <button className={draftBackground === 'white' ? 'chosen' : ''} onClick={() => setDraftBackground('white')}><span className="swatch white-swatch"/><span><strong>{t('white')}</strong><small>{t('whiteHint')}</small></span>{draftBackground === 'white' && <Check size={17}/>}</button>
+                    <button className={draftBackground === 'transparent' ? 'chosen' : ''} onClick={() => setDraftBackground('transparent')}><span className="swatch transparent-swatch"/><span><strong>{t('transparent')}</strong><small>{t('transparentHint')}</small></span>{draftBackground === 'transparent' && <Check size={17}/>}</button>
+                  </div>
+                  <button className="remove-button" disabled={busy} onClick={async () => { try { setBusy(true); const normalized = await normalizeVehicleOutput(activePhoto.cutoutBlob!, draftBackground); const url = URL.createObjectURL(normalized.blob); if (activePhoto.processedUrl) URL.revokeObjectURL(activePhoto.processedUrl); setPhotos(current => current.map(photo => photo.id === activePhoto.id ? { ...photo, processedBlob: normalized.blob, processedUrl: url, processedBackground: draftBackground, processingState: normalized.review.status === 'passed' ? 'ready' : 'needs-review', approved: false } : photo)); setResultUrl(url); setBackground(draftBackground); await savePhotoRecord({ id: activePhoto.id, name: activePhoto.file.name, type: activePhoto.file.type, lastModified: activePhoto.file.lastModified, original: activePhoto.file, processed: normalized.blob, cutout: activePhoto.cutoutBlob, background: draftBackground, updatedAt: Date.now() }); setCustomizeOpen(false); } catch (error) { setNotice(error instanceof Error ? error.message : t('processError')); } finally { setBusy(false); } }}>{isArabic ? 'تطبيق التخصيص' : 'Apply changes'}</button>
+                </section>
               </div>}
               {activePhoto && !resultUrl && tourOpen && <section className="guided-tour" aria-live="polite">
                 <div className="tour-top"><span className="eyebrow">{t('tutorial')}</span><button onClick={() => setTourOpen(false)} aria-label={t('skipTour')}><X size={16}/></button></div>
