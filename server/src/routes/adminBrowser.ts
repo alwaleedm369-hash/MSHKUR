@@ -125,7 +125,7 @@ router.get('/users',
         },
       }),
       prisma.user.count({ where }),
-    );
+    ]);
 
     res.json({
       success: true,
@@ -209,7 +209,7 @@ router.get('/tasks',
         assignee: { select: { id: true, name: true, email: true } },
         createdBy: { select: { id: true, name: true } },
       },
-    );
+    });
 
     res.json({ success: true, data: { tasks } });
   })
