@@ -20,6 +20,10 @@
 - `src/mshkurImageEngine.ts` — SEGMENT → MATTE → SCENE → LIGHT → PLATE
 - `src/GuestStudio.tsx` / `src/CarAdWorkflow.tsx` / `src/EngineWorkbench.tsx`
 
+## دمج التصاميم المرجعية
+
+- [سجل دمج تصاميم Stitch — 23 شاشة](./STITCH_DESIGN_INTEGRATION_AR.md)
+
 ## أرشيف
 
 انظر [archive/README.md](./archive/README.md).
