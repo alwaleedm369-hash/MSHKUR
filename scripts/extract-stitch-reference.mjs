@@ -1,30 +1,47 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, resolve, sep } from 'node:path';
-import { gunzipSync } from 'node:zlib';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 
-const archivePath = resolve('design-reference/stitch-reference.tar.gz');
-const outputRoot = resolve('public');
-const tar = gunzipSync(readFileSync(archivePath));
-let offset = 0;
-let extracted = 0;
-while (offset + 512 <= tar.length) {
-  const header = tar.subarray(offset, offset + 512);
-  if (header.every(byte => byte === 0)) break;
-  const name = header.subarray(0, 100).toString('utf8').replace(/\0.*$/, '');
-  const prefix = header.subarray(345, 500).toString('utf8').replace(/\0.*$/, '');
-  const relative = prefix ? `${prefix}/${name}` : name;
-  const sizeText = header.subarray(124, 136).toString('utf8').replace(/\0.*$/, '').trim();
-  const size = Number.parseInt(sizeText || '0', 8) || 0;
-  const type = header[156];
-  const destination = resolve(outputRoot, relative);
-  if (destination !== outputRoot && !destination.startsWith(outputRoot + sep)) throw new Error(`Unsafe archive path: ${relative}`);
-  if (type === 0 || type === 48) {
-    mkdirSync(dirname(destination), { recursive: true });
-    writeFileSync(destination, tar.subarray(offset + 512, offset + 512 + size));
-    extracted++;
-  } else if (type === 53) {
-    mkdirSync(destination, { recursive: true });
-  }
-  offset += 512 + Math.ceil(size / 512) * 512;
+const sourceUrl = 'https://at.adobe.com/pIVXfz9lAPFiVcQt';
+const tempRoot = join(tmpdir(), 'mshkur-stitch-build');
+const zipPath = join(tempRoot, 'stitch.zip');
+const unpackPath = join(tempRoot, 'unpacked');
+mkdirSync(tempRoot, { recursive: true });
+const response = await fetch(sourceUrl, { redirect: 'follow' });
+if (!response.ok) throw new Error('Unable to download the Stitch reference package: HTTP ' + response.status);
+writeFileSync(zipPath, Buffer.from(await response.arrayBuffer()));
+rmSync(unpackPath, { recursive: true, force: true });
+mkdirSync(unpackPath, { recursive: true });
+execFileSync('unzip', ['-q', zipPath, '-d', unpackPath]);
+const sourceDir = join(unpackPath, 'stitch_modern_clean_homepage_ui');
+if (!readdirSync(sourceDir).length) throw new Error('The Stitch archive is empty.');
+const publicRoot = resolve('public');
+const screenRoot = join(publicRoot, 'stitch');
+const assetRoot = join(publicRoot, 'stitch-assets');
+rmSync(screenRoot, { recursive: true, force: true });
+rmSync(assetRoot, { recursive: true, force: true });
+mkdirSync(screenRoot, { recursive: true });
+mkdirSync(assetRoot, { recursive: true });
+let sharedImage = null;
+let screenCount = 0;
+for (const folder of readdirSync(sourceDir, { withFileTypes: true })) {
+ if (!folder.isDirectory()) continue;
+ const file = join(sourceDir, folder.name, 'code.html');
+ let html;
+ try { html = readFileSync(file, 'utf8'); } catch { continue; }
+ const pattern = /data:image\/(?:png|jpeg|jpg);base64,[A-Za-z0-9+/=]+/g;
+ html = html.replace(pattern, match => {
+  const encoded = match.slice(match.indexOf(',') + 1);
+  if (encoded.length < 100000) return match;
+  if (!sharedImage) sharedImage = Buffer.from(encoded, 'base64');
+  return '/stitch-assets/car-stage.png';
+ });
+ const outDir = join(screenRoot, folder.name);
+ mkdirSync(outDir, { recursive: true });
+ writeFileSync(join(outDir, 'code.html'), html);
+ screenCount++;
 }
-console.log(`Prepared ${extracted} Stitch reference files in public/.`);
+if (sharedImage) writeFileSync(join(assetRoot, 'car-stage.png'), sharedImage);
+if (screenCount !== 23) throw new Error('Expected 23 Stitch screens, found ' + screenCount);
+console.log('Prepared ' + screenCount + ' Stitch screens and shared assets.');

@@ -26,4 +26,31 @@
     "predev:web": "node scripts/extract-stitch-reference.mjs",
     "prebuild": "node scripts/extract-stitch-reference.mjs"
   },
-  "dependenci¶»§q«^
+  "dependencies": {
+    "@fontsource/ibm-plex-sans-arabic": "^5.2.6",
+    "@vitejs/plugin-react": "^4.3.4",
+    "better-sqlite3": "^13.2.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.2.1",
+    "helmet": "^8.0.0",
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sharp": "0.33.5",
+    "vite": "^6.0.7",
+    "vite-plugin-pwa": "^2.0.0",
+    "zod": "^4.6.6",
+    "@bg0/browser": "0.1.1"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "@types/node": "^22.10.5",
+    "@types/react": "^19.0.3",
+    "@types/react-dom": "^19.0.2",
+    "typescript": "~5.7.2"
+  },
+  "optionalDependencies": {
+    "@huggingface/transformers": "4.3.0"
+  }
+}
