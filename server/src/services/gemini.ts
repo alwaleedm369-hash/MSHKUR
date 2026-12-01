@@ -83,7 +83,7 @@ class GeminiService {
       } catch (error) {
         console.warn(`Failed to initialize model ${modelName}:`, error);
       }
-    }
+    });
   }
 
   getModel(modelName: string = 'gemini-1.5-flash'): GenerativeModel | null {

@@ -376,7 +376,8 @@ class GoogleWorkspaceService {
           simpleMediaItem: { uploadToken, fileName: options.filename },
         }],
         albumId: options.albumId,
-      });
+      },
+    });
   }
 
   async photosCreateAlbum(userId: string, title: string): Promise<any> {
