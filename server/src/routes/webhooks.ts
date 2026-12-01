@@ -163,7 +163,7 @@ router.post('/google-workspace',
         deliveryId: channelId,
         payload: req.body,
       },
-    );
+    });
 
     res.status(200).send('OK');
   })
