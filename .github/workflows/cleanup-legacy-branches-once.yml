@@ -1,0 +1,122 @@
+name: One-time archived branch cleanup
+
+on:
+  push:
+    branches:
+      - archive/main-safety-2026-12-12
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mshkur-legacy-branch-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out audited archive manifest
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Verify protected refs and delete only archived legacy refs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          TRIGGER_SHA: ${{ github.sha }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+
+          const repository = process.env.REPOSITORY;
+          const token = process.env.GH_TOKEN;
+          const triggerSha = process.env.TRIGGER_SHA;
+          const archiveBranch = 'archive/legacy-branches-2026-12-12';
+          const safetyBranch = 'archive/main-safety-2026-12-12';
+          const archiveSha = 'a48670c201c844c6342034e4a1df365a54c9f4af';
+          const keep = ['main', safetyBranch, archiveBranch];
+
+          if (!repository || !token || !triggerSha) throw new Error('Missing workflow context or token.');
+          const headers = {
+            Accept: 'application/vnd.github+json',
+            Authorization: `Bearer ${token}`,
+            'X-GitHub-Api-Version': '2022-11-28',
+            'User-Agent': 'MSHKUR-Archived-Branch-Cleanup'
+          };
+          async function api(path, method = 'GET') {
+            const response = await fetch(`https://api.github.com/repos/${repository}${path}`, {
+              method, headers
+            });
+            if (method === 'DELETE' && response.status === 204) return null;
+            const body = await response.text();
+            if (!response.ok) throw new Error(`${method} ${path}: HTTP ${response.status}: ${body.slice(0, 1000)}`);
+            return body ? JSON.parse(body) : null;
+          }
+
+          const rows = [...fs.readFileSync('docs/archive/BRANCH_HISTORY_ARCHIVE_2026-12-12.md', 'utf8')
+            .matchAll(/^\| `([^\`]+)` \| `([a-f0-9]{40})` \|$/gm)]
+            .map(match => ({ name: match[1], sha: match[2] }));
+          if (rows.length !== 65 || new Set(rows.map(row => row.name)).size !== 65) {
+            throw new Error(`Archive manifest must contain exactly 65 unique refs; found ${rows.length}.`);
+          }
+
+          let branches = await api('/branches?per_page=100');
+          let byName = new Map(branches.map(branch => [branch.name, branch.commit.sha]));
+
+          for (const name of keep) {
+            if (!byName.has(name)) throw new Error(`Protected branch is missing: ${name}. Nothing deleted.`);
+          }
+          if (byName.get('main') !== triggerSha) {
+            throw new Error('Trigger commit is not the current main commit. Nothing deleted.');
+          }
+          if (byName.get(safetyBranch) !== byName.get('main')) {
+            throw new Error('Safety branch does not exactly match main. Nothing deleted.');
+          }
+          if (byName.get(archiveBranch) !== archiveSha) {
+            throw new Error('Legacy archive ref has changed. Nothing deleted.');
+          }
+
+          const extras = branches.filter(branch => !keep.includes(branch.name));
+          if (extras.length === 0 && branches.length === 3) {
+            console.log('Cleanup already complete. The three protected branches remain.');
+            process.exit(0);
+          }
+          if (branches.length !== 68 || extras.length !== 65) {
+            throw new Error(`Unexpected branch count: total=${branches.length}, legacy=${extras.length}. Nothing deleted.`);
+          }
+
+          for (const row of rows) {
+            const actual = byName.get(row.name);
+            if (actual !== row.sha) {
+              throw new Error(`Archived SHA mismatch for ${row.name}. Expected ${row.sha}; found ${actual ?? 'missing'}. Nothing deleted.`);
+            }
+          }
+          const unexpected = extras.filter(branch => !rows.some(row => row.name === branch.name));
+          if (unexpected.length) throw new Error(`Unarchived branches found: ${unexpected.map(x => x.name).join(', ')}. Nothing deleted.`);
+
+          console.log(`Preflight passed: ${rows.length} legacy refs are exactly represented in the archive.`);
+          console.log(`Protected refs: ${keep.join(', ')}`);
+
+          let deleted = 0;
+          for (const row of rows) {
+            const encodedRef = row.name.split('/').map(encodeURIComponent).join('/');
+            await api(`/git/refs/heads/${encodedRef}`, 'DELETE');
+            deleted += 1;
+            console.log(`Deleted ${deleted}/${rows.length}: ${row.name}`);
+          }
+
+          branches = await api('/branches?per_page=100');
+          byName = new Map(branches.map(branch => [branch.name, branch.commit.sha]));
+          const remaining = branches.map(branch => branch.name).sort();
+          const expectedKeep = [...keep].sort();
+          if (JSON.stringify(remaining) !== JSON.stringify(expectedKeep)) {
+            throw new Error(`Post-cleanup validation failed. Remaining refs: ${remaining.join(', ')}`);
+          }
+          if (byName.get('main') !== triggerSha || byName.get(safetyBranch) !== triggerSha || byName.get(archiveBranch) !== archiveSha) {
+            throw new Error('Protected branch heads changed during cleanup.');
+          }
+          console.log('SUCCESS: all 65 archived legacy refs deleted. Only main and the two archive branches remain.');
+          NODE
