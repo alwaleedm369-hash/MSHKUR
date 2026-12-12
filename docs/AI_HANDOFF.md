@@ -3,7 +3,7 @@
 **آخر تحديث:** 12 ديسمبر 2026  
 **المستودع:** https://github.com/alwaleedm369-hash/MSHKUR  
 **الفرع الأساسي:** `main`  
-**آخر commit موثق عند إعداد هذا التسليم:** `53038add3c12a2663cdbbe3ed21f365c526674ba`  
+**آخر commit كود اجتاز verify وPages:** `53038add3c12a2663cdbbe3ed21f365c526674ba`  
 **النسخة الاحتياطية السابقة للتدقيق:** `archive/main-safety-2026-12-12`  
 **أرشيف تاريخ الفروع:** `archive/legacy-branches-2026-12-12`  
 **تسليم معماري أوسع:** [AI_MODEL_HANDOFF_AR.md](AI_MODEL_HANDOFF_AR.md)
