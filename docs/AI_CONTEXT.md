@@ -2,14 +2,17 @@
 
 ## Current audit snapshot — 2026-12-12 (supersedes older status notes below)
 
-- Repository: `alwaleedm369-hash/MSHKUR`; code baseline after the batch-studio safety fix: `53038add3c12a2663cdbbe3ed21f365c526674ba`.
-- GitHub Actions `verify` passed for this commit: locked dependency install, tests, TypeScript, and Vite production build.
-- GitHub Pages build/deploy passed for this commit. Pages is static hosting only. The application entry point calls `/api/auth/me` through `AuthenticatedRoot`; Pages cannot run Express/SQLite, so this does not prove login or protected studio flows work end-to-end there.
-- Vehicle Batch Studio is a limited prototype: up to 12 JPG/PNG/WebP images, manual plate/glass regions, Canvas adjustments and shadow, and browser-local BG0 background removal. Automatic plate/glass detection is not claimed.
-- Batch downloads now require explicit approval after review. Relevant output-setting changes make the previous output stale until reprocessed and approved again. Temporary object URLs are revoked on unmount.
-- Vercel checks for this commit were pending at the last audit. On a preceding commit, `Vercel – mshkur` failed while `Vercel – mshkur-web` succeeded; GitHub status does not expose the build-log cause.
-- Real-device iOS/Android QA, representative vehicle-photo benchmarking, complete commercial license clearance, and production API hosting remain unverified.
-- Legacy branch commit histories are anchored by `archive/legacy-branches-2026-12-12`; see `docs/archive/BRANCH_HISTORY_ARCHIVE_2026-12-12.md`. Keep it, `archive/main-safety-2026-12-12`, and `main`.
+- Repository: `alwaleedm369-hash/MSHKUR`; current main commit: `28928bdbd26685c33d79c29c07a432df13ed708e`.
+- Public entry point: `src/main.tsx` mounts `GuestStudio` directly. The public route no longer mounts `AuthenticatedRoot` or the dark `AuthGate`; account components remain in the source for later authenticated features but are not the homepage.
+- Public UI: light-only, mobile-first, one image at a time, Arabic default with English toggle, local BG0 background removal, real before/after comparison, white or transparent PNG output, and download. No sample before/after stock images are used.
+- Transparent composition is supported by `StudioBg = 'transparent'`; the compositor does not paint an opaque background in this mode and the synthetic contact shadow is disabled for transparent exports.
+- Guest daily allowance: 3 successful processing runs per browser-local day, tracked with `localStorage`. This is a local UX limit, not server-side abuse protection.
+- GitHub Actions `verify` passed on this commit: 98 tests passed, 0 failed, TypeScript passed, and Vite production build passed.
+- GitHub Pages build and deployment passed on this commit. GitHub Pages is static hosting; it does not run Express/SQLite. The public GuestStudio path does not require the account API.
+- Vercel checks for `mshkur` and `mshkur-web` were still pending at the last audit. Do not claim the user's Vercel URL has updated until its deployment is confirmed successful and the live page is checked.
+- Real-device iOS/Android QA, representative vehicle-photo benchmarking, and actual BG0/WASM model execution on the public Vercel deployment are not yet verified.
+- `archive/main-safety-2026-12-12` remains a rollback point at the pre-homepage-change commit `cd2362352b3ba8793c4fc0e6c705f8a23ed0f683`; do not move or delete it casually. Legacy history remains in `archive/legacy-branches-2026-12-12`.
+
 
 ## Source of truth and continuity
 This repository—not prior chat history—is the source of truth for MSHKUR. Incoming AI models must follow `docs/AI_HANDOFF.md`, `docs/AI_CHANGELOG.md`, and `docs/AI_PROJECT_CHAT_INSTRUCTIONS.md` in addition to the core constitution, architecture, skills contract, roadmap, baseline report and UX rules.
