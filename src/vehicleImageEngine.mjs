@@ -1,6 +1,6 @@
 /** MSHKUR/AIBG deterministic image-engine primitives. Normalized geometry; originals are immutable. */
 export const DEFAULT_CANVAS = Object.freeze({ width: 1600, height: 1200 });
-export const COMMANDS = Object.freeze(["REMOVE/", "KEEP/", "REMOVE/REGION", "KEEP/REGION", "CENTER/", "FIT/", "WHITE/", "TRANSPARENT/", "REVIEW/"]);
+export const COMMANDS = Object.freeze(["REMOVEBACKGROUND/", "REMOVE BACKGROUND/", "REMOVE/", "KEEP/", "REMOVE/REGION", "KEEP/REGION", "CENTER/", "FIT/", "WHITE/", "TRANSPARENT/", "REVIEW/"]);
 
 export function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
 
@@ -40,7 +40,7 @@ export function getGroundedSubjectPlacement(sourceWidth,sourceHeight,bounds,targ
 /** Compact slash-command grammar. Coordinates are normalized x,y,width,height in 0..1. */
 export function parseImageCommand(input) {
   const value=String(input??"").trim().toUpperCase();
-  const simple={"CENTER":"CENTER","CENTER/":"CENTER","FIT":"FIT","FIT/":"FIT","WHITE":"WHITE","WHITE/":"WHITE","TRANSPARENT":"TRANSPARENT","TRANSPARENT/":"TRANSPARENT","REVIEW":"REVIEW","REVIEW/":"REVIEW"};
+  const simple={"REMOVE BACKGROUND":"REMOVEBACKGROUND","REMOVE BACKGROUND/":"REMOVEBACKGROUND","REMOVEBACKGROUND":"REMOVEBACKGROUND","REMOVEBACKGROUND/":"REMOVEBACKGROUND","REMOVE-BACKGROUND/":"REMOVEBACKGROUND","REMOVEBG/":"REMOVEBACKGROUND","CENTER":"CENTER","CENTER/":"CENTER","FIT":"FIT","FIT/":"FIT","WHITE":"WHITE","WHITE/":"WHITE","TRANSPARENT":"TRANSPARENT","TRANSPARENT/":"TRANSPARENT","REVIEW":"REVIEW","REVIEW/":"REVIEW"};
   if (simple[value]) return {action:simple[value]};
   const match=/^(REMOVE|KEEP)(?:\/REGION)?(?:\/|\s)+([0-9]*\.?[0-9]+)\s*,\s*([0-9]*\.?[0-9]+)\s*,\s*([0-9]*\.?[0-9]+)\s*,\s*([0-9]*\.?[0-9]+)$/.exec(value);
   if (!match) throw new Error("Use REMOVE/ x,y,w,h; KEEP/ x,y,w,h; CENTER/; FIT/; WHITE/; TRANSPARENT/; or REVIEW/.");

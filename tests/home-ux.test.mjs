@@ -23,3 +23,13 @@ test('the explore-services action opens a real service catalogue with honest ava
   assert.match(app, /screen === 'services'/);
   assert.match(app, /Not connected yet/);
 });
+
+test('both the normal app and direct batch-studio route are behind the same session gate', async () => {
+  const main = await readFile(new URL('../src/main.tsx', import.meta.url), 'utf8');
+  const root = await readFile(new URL('../src/AuthenticatedRoot.tsx', import.meta.url), 'utf8');
+  assert.match(main, /AuthenticatedRoot/);
+  assert.ok(root.includes("fetch('/api/auth/me'"));
+  assert.ok(root.includes("params.get('studio') === 'vehicle-batch'"));
+  assert.match(root, /<VehicleBatchStudio onLogout=/);
+  assert.match(root, /<App onLogout=/);
+});

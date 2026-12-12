@@ -25,7 +25,8 @@ test('slash commands support concise REMOVE/ and KEEP/ aliases',()=>{
   assert.deepEqual(parseImageCommand('REMOVE/ 0.1,0.2,0.3,0.4'),{action:'REMOVE',region:{x:0.1,y:0.2,width:0.3,height:0.4}});
   assert.equal(parseImageCommand('KEEP/ 0,0,1,1').action,'KEEP');
   assert.equal(parseImageCommand('REMOVE/REGION 0.1,0.2,0.3,0.4').action,'REMOVE');
-  for(const cmd of ['CENTER/','FIT/','WHITE/','TRANSPARENT/','REVIEW/']) assert.ok(parseImageCommand(cmd).action);
+  for(const cmd of ['REMOVE BACKGROUND/','REMOVEBACKGROUND/','REMOVE-BACKGROUND/','REMOVEBG/','CENTER/','FIT/','WHITE/','TRANSPARENT/','REVIEW/']) assert.ok(parseImageCommand(cmd).action);
+  assert.equal(parseImageCommand('REMOVEBACKGROUND/').action,'REMOVEBACKGROUND');
   assert.throws(()=>parseImageCommand('REMOVE EVERYTHING'));
 });
 
