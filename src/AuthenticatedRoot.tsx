@@ -28,6 +28,7 @@ export default function AuthenticatedRoot() {
 
   const logout = useCallback(async () => {
     try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' } }); }
+    catch { /* Local state still closes the workspace if the server is unreachable. */ }
     finally { setUser(null); setStatus('signed-out'); }
   }, []);
 
