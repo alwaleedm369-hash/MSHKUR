@@ -130,7 +130,7 @@ const panel: CSSProperties = { background: '#fff', border: '1px solid #e7e9ec', 
 const button: CSSProperties = { border: '1px solid #d9dde3', borderRadius: 12, padding: '10px 14px', background: '#fff', color: '#20242b', fontWeight: 650, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 };
 const primary: CSSProperties = { ...button, background: '#171a20', color: '#fff', borderColor: '#171a20' };
 
-export default function VehicleBatchStudio() {
+export default function VehicleBatchStudio({ onLogout }: { onLogout: () => void }) {
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [background, setBackground] = useState<BackgroundMode>('white');
@@ -270,6 +270,7 @@ export default function VehicleBatchStudio() {
         <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
           <div><div style={{ color: '#68717d', fontSize: 12, letterSpacing: 1 }}>PHOTO STUDIO · BATCH WORKFLOW</div><h1 style={{ fontSize: 'clamp(24px, 4vw, 38px)', margin: '5px 0' }}>استوديو صور السيارات</h1><p style={{ color: '#69717b', margin: 0 }}>معالجة محلية للصور، توحيد المقاس، ومراجعة كل نتيجة قبل التنزيل.</p></div>
           <label style={primary}><ImagePlus size={18}/> إضافة صور<input hidden type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={importFiles}/></label>
+          <button type="button" style={button} onClick={onLogout}>تسجيل الخروج</button>
         </header>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 18, alignItems: 'start' }}>
