@@ -9,7 +9,7 @@
  * 5) PLATE: طمس منطقة يدوية (نسبية)
  */
 
-export type StudioBg = 'white' | 'light-gray' | 'showroom';
+export type StudioBg = 'white' | 'light-gray' | 'showroom' | 'transparent';
 
 export type PipelineOptions = {
   model?: 'lite' | 'base';
@@ -69,7 +69,9 @@ function canvasToBlob(canvas: HTMLCanvasElement, type = 'image/png', quality?: n
 }
 
 function fillStudio(ctx: CanvasRenderingContext2D, w: number, h: number, bg: StudioBg) {
-  if (bg === 'white') {
+  if (bg === 'transparent') {
+    return;
+  } else if (bg === 'white') {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, w, h);
   } else if (bg === 'light-gray') {

@@ -420,3 +420,71 @@ body{background-image:radial-gradient(rgba(34,45,38,.045) .65px,transparent .65p
 .auth-google{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #383d45;border-radius:11px;background:#15181d;color:#aeb4bd;font-weight:700}.auth-google span{font-size:10px;font-weight:500;color:#747c87}.auth-google:disabled{cursor:not-allowed;opacity:.7}
 .auth-privacy{margin:16px 0 0;color:#777f89;font-size:10px;line-height:1.8;text-align:center}.auth-retry{display:block;margin:12px auto 0;padding:8px 14px;border:1px solid #4a515b;border-radius:9px;background:#1b1f25;color:#fff;font-size:11px}
 .auth-footer{position:absolute;bottom:17px;color:#69717b;font-size:9px;letter-spacing:1.5px}.auth-loading{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#090b0e;color:#c9cdd2}.auth-loading p{font-size:13px}
+
+
+/* Public homepage: light, tool-first vehicle background removal. */
+.tool-home{min-height:100svh;background:#fff;color:#191b23;padding:0 22px 28px;font-family:Inter,"IBM Plex Sans Arabic",ui-sans-serif,system-ui,sans-serif}
+.tool-topbar{max-width:1160px;height:58px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #edf0f4}
+.tool-local-status{display:inline-flex;align-items:center;gap:8px;color:#687181;font-size:12px}
+.tool-local-status i{width:7px;height:7px;border-radius:50%;background:#16a36a;box-shadow:0 0 0 3px #e7f7ef}
+.tool-language{border:1px solid #e5e8ee;background:#fff;color:#526071;border-radius:9px;min-height:34px;padding:0 12px;font-size:12px}
+.tool-heading{max-width:1160px;margin:36px auto 22px}
+.tool-heading h1{margin:0;color:#191b23;font-weight:700;font-size:clamp(25px,3.2vw,36px);letter-spacing:-.8px;line-height:1.25}
+.tool-heading p{margin:8px 0 0;color:#778192;font-size:14px}
+.tool-workspace{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.7fr);gap:20px;align-items:start}
+.tool-canvas-column{min-width:0}
+.tool-canvas{position:relative;min-height:510px;aspect-ratio:1.34;border:1px solid #e5e9ef;border-radius:16px;background:#f8f9fb;overflow:hidden;display:grid;place-items:center;transition:border-color .15s,background .15s}
+.tool-canvas.is-dragging{border:2px dashed #2563eb;background:#f2f6ff}
+.tool-canvas.is-transparent{background-color:#fff;background-image:linear-gradient(45deg,#edf0f3 25%,transparent 25%),linear-gradient(-45deg,#edf0f3 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#edf0f3 75%),linear-gradient(-45deg,transparent 75%,#edf0f3 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0}
+.tool-empty{width:100%;min-height:510px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.tool-upload-icon{width:64px;height:64px;display:grid;place-items:center;border-radius:18px;background:#edf3ff;color:#2563eb;margin-bottom:17px}
+.tool-empty>strong{font-size:18px;font-weight:650;color:#242a35}
+.tool-empty>p{margin:7px 0 18px;color:#7a8493;font-size:13px}
+.tool-upload-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+.tool-primary,.tool-secondary,.tool-download{min-height:44px;border-radius:10px;padding:0 17px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font:inherit;font-weight:600;font-size:13px;cursor:pointer;transition:background .15s,border-color .15s}
+.tool-primary{background:#004ac6;border:1px solid #004ac6;color:#fff;box-shadow:0 5px 12px #004ac61a}
+.tool-primary:hover{background:#003fa8}
+.tool-secondary{background:#fff;border:1px solid #dfe4ec;color:#4e5969}
+.tool-secondary:hover{background:#f5f7fa}
+.tool-primary:disabled,.tool-secondary:disabled,.tool-download:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.tool-empty>small{margin-top:17px;font-size:11px;color:#929baa}
+.tool-source-preview{width:100%;height:100%;min-height:510px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px}
+.tool-source-preview img{display:block;max-width:100%;max-height:480px;object-fit:contain;border-radius:8px}
+.tool-source-preview>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#778192;font-size:12px}
+.tool-result-area{width:100%;padding:16px}
+.tool-result-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.tool-result-header strong{font-size:14px}
+.tool-result-header span{font-size:11px;color:#758194;text-align:end}
+.tool-file-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;color:#627082;font-size:12px}
+.tool-file-row>span{display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tool-file-row svg{color:#159b62;flex:none}
+.tool-file-row button{border:0;background:none;color:#2563eb;font:inherit;white-space:nowrap}
+.tool-notice,.tool-error{margin:10px 0 0;padding:10px 12px;border-radius:9px;font-size:12px;line-height:1.6}
+.tool-notice{background:#f1f6ff;color:#37547e}
+.tool-error{background:#fff1f1;color:#b42318}
+.tool-controls{display:grid;gap:12px}
+.tool-control-card{padding:18px;border:1px solid #e5e9ef;border-radius:15px;background:#fff;box-shadow:0 6px 24px #1f29370a}
+.tool-card-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.tool-card-heading strong{font-size:14px;color:#242a35}
+.tool-card-heading>span{font-size:11px;color:#8791a0}
+.tool-background-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tool-background-options button{min-height:66px;border:1px solid #e4e8ee;border-radius:10px;background:#fff;color:#526071;display:flex;align-items:center;gap:8px;padding:9px;text-align:start;font-size:12px}
+.tool-background-options button.selected{border-color:#7aa3ed;background:#f5f8ff;color:#1b4f9b}
+.tool-background-options button>span:nth-child(2){flex:1}
+.tool-background-options button>svg{color:#2563eb}
+.tool-swatch{width:25px;height:25px;flex:none;border:1px solid #dfe4ea;border-radius:7px}
+.tool-swatch-white{background:#fff}
+.tool-swatch-transparent{background:linear-gradient(45deg,#e8ebef 25%,#fff 25%,#fff 50%,#e8ebef 50%,#e8ebef 75%,#fff 75%);background-size:10px 10px}
+.tool-process{width:100%;min-height:48px;font-size:14px}
+.tool-progress{margin:11px 0 0;text-align:center;color:#61718a;font-size:12px;line-height:1.6}
+.tool-download{width:100%;margin-top:10px;background:#fff;border:1px solid #d9e2f1;color:#1b4f9b}
+.tool-download:hover{background:#f5f8ff}
+.tool-reset{width:100%;min-height:38px;margin-top:6px;border:0;background:transparent;color:#758194;display:flex;align-items:center;justify-content:center;gap:7px;font-size:12px}
+.tool-privacy{margin:0;padding:13px 14px;border:1px solid #edf0f4;border-radius:12px;color:#7a8493;font-size:11px;line-height:1.7;display:flex;align-items:flex-start;gap:8px}
+.tool-privacy svg{color:#67937b;flex:none;margin-top:1px}
+.tool-drop-overlay{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:#edf4ffed;color:#004ac6;font-size:18px;font-weight:700;pointer-events:none}
+.tool-footer{max-width:1160px;margin:20px auto 0;padding:14px 0;border-top:1px solid #edf0f4;color:#98a1ae;font-size:11px;text-align:center}
+.tool-spin{animation:tool-spin 1s linear infinite}
+@keyframes tool-spin{to{transform:rotate(360deg)}}
+@media(max-width:780px){.tool-home{padding:0 14px calc(28px + env(safe-area-inset-bottom))}.tool-topbar{height:52px}.tool-heading{margin:23px auto 16px}.tool-heading h1{font-size:25px}.tool-heading p{font-size:12px}.tool-workspace{grid-template-columns:1fr;gap:12px}.tool-canvas{min-height:330px;aspect-ratio:1.12}.tool-empty{min-height:330px;padding:18px}.tool-source-preview{min-height:330px}.tool-source-preview img{max-height:315px}.tool-result-area{padding:10px}.tool-result-header{align-items:flex-start;flex-direction:column;gap:4px}.tool-controls{gap:9px}.tool-control-card{padding:15px}.tool-process{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:8;box-shadow:0 7px 20px #004ac633}.tool-footer{margin-top:14px}}
+@media(max-width:390px){.tool-empty>p{max-width:260px;line-height:1.6}.tool-upload-actions{width:100%}.tool-upload-actions button{flex:1}.tool-card-heading{align-items:flex-start;flex-direction:column}}
