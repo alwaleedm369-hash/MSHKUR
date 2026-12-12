@@ -28,8 +28,8 @@ test('both the normal app and direct batch-studio route are behind the same sess
   const main = await readFile(new URL('../src/main.tsx', import.meta.url), 'utf8');
   const root = await readFile(new URL('../src/AuthenticatedRoot.tsx', import.meta.url), 'utf8');
   assert.match(main, /AuthenticatedRoot/);
-  assert.match(root, /api\\/auth\\/me/);
-  assert.match(root, /params\\.get\\('studio'\\) === 'vehicle-batch'/);
+  assert.ok(root.includes("fetch('/api/auth/me'"));
+  assert.ok(root.includes("params.get('studio') === 'vehicle-batch'"));
   assert.match(root, /<VehicleBatchStudio onLogout=/);
   assert.match(root, /<App onLogout=/);
 });
