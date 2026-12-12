@@ -209,12 +209,12 @@ export default function VehicleBatchStudio() {
   async function processBatch() {
     if (!photos.length || busy) return;
     setBusy(true); setError(''); setNotice('');
-    const queue = photos.filter(photo => photo.status !== 'ready');
+    const queue = [...photos];
     setProgress({ done: 0, total: queue.length, label: 'تحميل محرك إزالة الخلفية المحلي…' });
     let done = 0;
     for (const photo of queue) {
       setProgress({ done, total: queue.length, label: `معالجة ${photo.file.name}` });
-      setPhotos(current => current.map(item => item.id === photo.id ? { ...item, status: 'processing', error: undefined } : item));
+      setPhotos(current => current.map(item => { if (item.id !== photo.id) return item; if (item.outputUrl) URL.revokeObjectURL(item.outputUrl); return { ...item, outputBlob: undefined, outputUrl: undefined, status: 'processing', error: undefined }; }));
       try {
         const cutout = await removeBackgroundOnly(photo.file, { model: 'lite', quality: 'quality' });
         const refined = await refineCutoutMatte(cutout);
@@ -267,7 +267,7 @@ export default function VehicleBatchStudio() {
           <label style={primary}><ImagePlus size={18}/> إضافة صور<input hidden type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={importFiles}/></label>
         </header>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.55fr) minmax(290px, .8fr)', gap: 18, alignItems: 'start' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 18, alignItems: 'start' }}>
           <section style={{ display: 'grid', gap: 14 }}>
             <div style={{ ...panel, minHeight: 360 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}><strong>معاينة الصورة</strong><span style={{ color: '#75808c', fontSize: 12 }}>{activePhoto ? activePhoto.file.name : 'لم تختر صورة بعد'}</span></div>
@@ -314,7 +314,7 @@ export default function VehicleBatchStudio() {
               {error && <p role="alert" style={{ color: '#b91c1c', fontSize: 13 }}>{error}</p>}
               {notice && <p role="status" style={{ color: '#58616c', fontSize: 13 }}>{notice}</p>}
             </section>
-            <section style={{ ...panel, display: 'grid', gap: 10 }}><strong>التصدير</strong><p style={{ margin: 0, color: '#737c87', fontSize: 12 }}>PNG يحافظ على الشفافية عند اختيار الخلفية الشفافة. كل الصور تستخدم لوحة موحدة 1600 × 1200.</p><button style={button} disabled={!readyCount} onClick={downloadAll}><Download size={16}/> تنزيل كل النتائج ({readyCount})</button><button style={button} disabled={busy} onClick={() => { setPhotos(current => current.map(p => ({ ...p, status: 'queued', outputBlob: undefined, outputUrl: undefined }))); setNotice('تم تجهيز الصور لإعادة المعالجة.'); }}><RefreshCw size={15}/> إعادة معالجة المجموعة</button></section>
+            <section style={{ ...panel, display: 'grid', gap: 10 }}><strong>التصدير</strong><p style={{ margin: 0, color: '#737c87', fontSize: 12 }}>PNG يحافظ على الشفافية عند اختيار الخلفية الشفافة. كل الصور تستخدم لوحة موحدة 1600 × 1200.</p><button style={button} disabled={!readyCount} onClick={downloadAll}><Download size={16}/> تنزيل كل النتائج ({readyCount})</button><button style={button} disabled={busy} onClick={() => { setPhotos(current => current.map(p => ({ ...p, status: 'queued' }))); setNotice('تم تحديد المجموعة لإعادة المعالجة بالإعدادات الحالية.'); }}><RefreshCw size={15}/> إعادة معالجة المجموعة</button></section>
           </aside>
         </div>
       </div>
