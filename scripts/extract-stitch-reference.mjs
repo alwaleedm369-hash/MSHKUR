@@ -51,7 +51,7 @@ async function main() {
       const file = join(sourceDir, folder.name, 'code.html');
       let html;
       try { html = readFileSync(file, 'utf8'); } catch { continue; }
-      const pattern = /data:image\\/(?:png|jpeg|jpg);base64,[A-Za-z0-9+/=]+/g;
+      const pattern = /data:image\/(?:png|jpeg|jpg);base64,[A-Za-z0-9+/=]+/g;
       html = html.replace(pattern, match => {
         const encoded = match.slice(match.indexOf(',') + 1);
         if (encoded.length < 100000) return match;
