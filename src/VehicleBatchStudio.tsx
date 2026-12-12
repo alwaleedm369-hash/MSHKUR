@@ -49,15 +49,20 @@ function blurRegion(ctx: CanvasRenderingContext2D, rect: { x: number; y: number;
   const x = Math.max(0, Math.floor(rect.x)), y = Math.max(0, Math.floor(rect.y));
   const w = Math.min(ctx.canvas.width - x, Math.ceil(rect.w)), h = Math.min(ctx.canvas.height - y, Math.ceil(rect.h));
   if (w < 2 || h < 2) return;
+  const pad = Math.max(4, Math.ceil(strength * 2));
+  const sx = Math.max(0, x - pad), sy = Math.max(0, y - pad);
+  const sw = Math.min(ctx.canvas.width - sx, w + (x - sx) + pad);
+  const sh = Math.min(ctx.canvas.height - sy, h + (y - sy) + pad);
   const patch = document.createElement('canvas');
-  const sw = Math.max(4, Math.round(w / Math.max(3, strength))), sh = Math.max(4, Math.round(h / Math.max(3, strength)));
   patch.width = sw; patch.height = sh;
   const pctx = patch.getContext('2d');
   if (!pctx) return;
-  pctx.imageSmoothingEnabled = true;
-  pctx.drawImage(ctx.canvas, x, y, w, h, 0, 0, sw, sh);
-  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(patch, 0, 0, sw, sh, x, y, w, h); ctx.restore();
+  pctx.drawImage(ctx.canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.filter = `blur(${Math.max(2, strength)}px)`;
+  ctx.drawImage(patch, sx, sy, sw, sh);
+  ctx.restore();
 }
 
 async function composeVehicle(
