@@ -82,24 +82,6 @@ export class SqliteSmartGraphRepository {
       this.getNode(input.id, {userId:'__system__'});
   }
 
-
-  upsertScopedNode(input, actor) {
-    if (!input?.id || !NODE_TYPES.has(input.type)) throw new Error('Invalid graph node id/type');
-    if (!actor?.userId || !actor?.workspaceId) throw new Error('Authenticated user and workspace are required');
-    const existing=this.db.prepare('SELECT * FROM smart_graph_nodes WHERE id=?').get(input.id);
-    const now=nowIso();
-    if (existing) {
-      if (existing.owner_id!==actor.userId || existing.workspace_id!==actor.workspaceId || existing.visibility!=='workspace') {
-        throw new Error('Graph node is outside the authenticated scope');
-      }
-      this.db.prepare(`UPDATE smart_graph_nodes SET type=?,label=?,data_json=?,provenance_json=?,sensitivity=?,updated_at=? WHERE id=? AND owner_id=? AND workspace_id=?`)
-        .run(input.type,String(input.label??input.id),JSON.stringify(input.data??{}),input.provenance==null?null:JSON.stringify(input.provenance),input.sensitivity??'internal',now,input.id,actor.userId,actor.workspaceId);
-    } else {
-      this.addNode({...input,scope:{visibility:'workspace',ownerId:actor.userId,workspaceId:actor.workspaceId}});
-    }
-    return this.getNode(input.id,actor);
-  }
-
   addEdge(input) {
     if (!input?.id || !EDGE_TYPES.has(input.type)) throw new Error('Invalid graph edge id/type');
     if (input.from === input.to) throw new Error('Self-referential edges are forbidden');

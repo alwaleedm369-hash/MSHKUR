@@ -34,13 +34,7 @@ Task Engine, Skill Registry, Skill Runtime, Assistant Manager, Workflow Engine, 
 ## Hosting and cost direction
 MSHKUR.com is registered with Hostinger. Hosting/VPS choices are provisional: validate current specifications, renewal costs, CPU/RAM/storage/bandwidth/region, scalability, and actual processing benchmarks before commitment. Separate frontend, backend, processing runtime, storage, database and queue as justified. Do not assume a low-cost VPS can serve large scale.
 
-## Current verified release facts (2026-11-29)
-- PR #60 merged into main at `dcb100d010a85744972cdd1bb2d473768f9a108f`; the Photo Studio is now the first screen, the public logo lockup and bottom navigation are removed, and an honest service explorer is available.
-- On PR head `30e8b2a2ec6e8622f568f5912a9b792203ed1c74`, verify, AIBG Verification, Vehicle Studio Production Gate, and Smart Graph Runtime Tests all passed.
-- The GitHub Pages workflow must be checked for the merge SHA before claiming the latest commit is live. Vercel status was pending and requires project/team access; do not claim a successful Vercel deployment.
-- Matching same-vehicle before/after source assets have not been verified; do not use unrelated stock images as a substitute.
-
-## Historical verified release facts (2026-11-27)
+## Current verified release facts (2026-11-27)
 - GitHub Pages deployment succeeded at `https://alwaleedm369-hash.github.io/MSHKUR/` on commit `9b9023537b9c60073fd0a79b366a2e4cc30f6bf3`.
 - The recorded CI run passed 87 tests and TypeScript/Vite production build.
 - Visual QA on physical iOS/Android devices is not recorded as complete.
@@ -53,3 +47,12 @@ Every AI session must intake, inspect, independently verify prior claims, contin
 
 ## Smart Graph / Graphy direction
 The shared relationship layer is named **MSHKUR Smart Graph** (internal codename: Graphy). It connects scoped memory, knowledge sources, skills, assistants, workflows, tasks, permissions and evaluation evidence. It does not replace SkillRuntime, TaskRuntime, durable storage, audit or approval gates. See `docs/architecture/MSHKUR_SMART_GRAPH_AND_TRAINING_AR.md`. Treat legacy skill definitions and mock handlers as catalogue/reference only unless separately verified by the newer SkillRuntime.
+
+
+## Owner design and implementation master reference (2026-11-28)
+- The owner supplied Stitch screen references for Organizing Companion, Minimal Chat-First, Orbit Workspace, Agent Network, Tasks, Library and Themes/Avatar. The sourceProjectIds and node names are documented in `docs/architecture/MSHKUR_IMPLEMENTATION_MASTER_AR.md`; exported Stitch HTML/CSS was not included, so do not claim pixel-level source inspection.
+- Product UX direction: MSHKUR iAI is a standalone personal assistant inside MSHKUR, not a corporate dashboard. Combine the organizing, chat-first and orbit-workspace concepts with a small customizable persona, clear voice input, ready-made task buttons, visible task stages and a real library.
+- Voice and touch-first access are required so users who do not type comfortably can still operate the product. Confirm speech-to-text before sensitive actions; retain text input as an alternative.
+- Dealer Workspace, Ad Studio and Photo Studio remain separate products. Photo Studio before/after must show the same vehicle and source image, linked by source/derived asset IDs; never use unrelated cars as a before/after pair.
+- Admin Browser/Workbench is a later owner-only surface for editing, review, operations and maintenance; do not prioritize it ahead of iAI/mobile UX and core product gates.
+- See the master implementation architecture for the detailed target, phase gates, APIs, data model and AI-agent protocol. These are target specifications, not claims that all routes/services are implemented.

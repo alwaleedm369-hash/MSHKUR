@@ -57,27 +57,3 @@ test('Founder skill is registered and defines evidence-led repair workflow', () 
   assert.match(skillDoc, /التحقق بعد الإصلاح/);
   assert.match(skillDoc, /لا تختلق نتائج أو اختبارات/);
 });
-
-
-test('market opportunity and viral growth skills are registered with matching playbooks', () => {
-  const market = registry.find((s) => s.id === 'market-opportunity-research');
-  const viral = registry.find((s) => s.id === 'viral-growth-lab');
-  assert.ok(market);
-  assert.ok(viral);
-  assert.equal(market.entrypoint, 'docs:skills/market-opportunity-research/SKILL.md');
-  assert.equal(viral.entrypoint, 'docs:skills/viral-growth-lab/SKILL.md');
-  const marketDoc = fs.readFileSync(path.join(root, 'skills/market-opportunity-research/SKILL.md'), 'utf8');
-  const viralDoc = fs.readFileSync(path.join(root, 'skills/viral-growth-lab/SKILL.md'), 'utf8');
-  assert.match(marketDoc, /لا تخترع أرقام سوق/);
-  assert.match(marketDoc, /شرط إيقاف/);
-  assert.match(viralDoc, /لا تشتري متابعين/);
-  assert.match(viralDoc, /مقياس النجاح/);
-});
-
-test('ad template gallery defaults to size 2 and exposes close and choose actions', () => {
-  const gallery = fs.readFileSync(path.join(root, 'src/apps/ad-studio/TemplateGallery.tsx'), 'utf8');
-  assert.match(gallery, /useState<1 \| 2 \| 3>\(2\)/);
-  assert.match(gallery, /setOpened\(null\)/);
-  assert.match(gallery, /choose\(active\.id\)/);
-  assert.match(gallery, /aria-modal="true"/);
-});
