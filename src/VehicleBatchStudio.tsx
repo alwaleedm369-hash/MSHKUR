@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type PointerEvent, type CSSProperties } from 'react';
 import { Download, ImagePlus, CarFront, X, Scan, Sun, Layers3, RefreshCw } from 'lucide-react';
 import { removeBackgroundOnly, refineCutoutMatte } from './mshkurImageEngine';
 
@@ -126,9 +126,9 @@ async function composeVehicle(
   return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('تعذر تصدير الصورة.')), 'image/png'));
 }
 
-const panel: React.CSSProperties = { background: '#fff', border: '1px solid #e7e9ec', borderRadius: 18, padding: 16 };
-const button: React.CSSProperties = { border: '1px solid #d9dde3', borderRadius: 12, padding: '10px 14px', background: '#fff', color: '#20242b', fontWeight: 650, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 };
-const primary: React.CSSProperties = { ...button, background: '#171a20', color: '#fff', borderColor: '#171a20' };
+const panel: CSSProperties = { background: '#fff', border: '1px solid #e7e9ec', borderRadius: 18, padding: 16 };
+const button: CSSProperties = { border: '1px solid #d9dde3', borderRadius: 12, padding: '10px 14px', background: '#fff', color: '#20242b', fontWeight: 650, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 };
+const primary: CSSProperties = { ...button, background: '#171a20', color: '#fff', borderColor: '#171a20' };
 
 export default function VehicleBatchStudio() {
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
