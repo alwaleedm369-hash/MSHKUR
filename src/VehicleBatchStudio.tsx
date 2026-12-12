@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type PointerEvent } from 'react';
-import { Download, ImagePlus, LoaderCircle, CarFront, Check, X, Scan, Sun, Layers3, RefreshCw } from 'lucide-react';
+import { Download, ImagePlus, CarFront, X, Scan, Sun, Layers3, RefreshCw } from 'lucide-react';
 import { removeBackgroundOnly, refineCutoutMatte } from './mshkurImageEngine';
 
 type Region = { x: number; y: number; w: number; h: number };
@@ -140,6 +140,7 @@ export default function VehicleBatchStudio() {
   const [glassStrength, setGlassStrength] = useState(18);
   const [plateBlur, setPlateBlur] = useState(14);
   const [selectionMode, setSelectionMode] = useState<SelectionMode>(null);
+  const [showOutput, setShowOutput] = useState(false);
   const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null);
   const [dragRect, setDragRect] = useState<Region | null>(null);
   const [busy, setBusy] = useState(false);
@@ -164,7 +165,7 @@ export default function VehicleBatchStudio() {
     const accepted = valid.slice(0, room);
     const added = accepted.map(file => ({ id: crypto.randomUUID(), file, originalUrl: URL.createObjectURL(file), status: 'queued' as const }));
     setPhotos(current => [...current, ...added]);
-    if (added.length) setActiveId(added[0].id);
+    if (added.length) setActiveId(added[0].id); setShowOutput(false);
     if (incoming.length !== accepted.length) setNotice(`تمت إضافة ${added.length} صورة. الحد الأقصى 12 صورة، و20 ميجابايت للصورة بصيغ JPG وPNG وWebP.`);
     event.target.value = '';
   }
@@ -173,7 +174,7 @@ export default function VehicleBatchStudio() {
     const target = photos.find(photo => photo.id === id);
     if (target) { URL.revokeObjectURL(target.originalUrl); if (target.outputUrl) URL.revokeObjectURL(target.outputUrl); }
     setPhotos(current => current.filter(photo => photo.id !== id));
-    if (activeId === id) setActiveId(photos.find(photo => photo.id !== id)?.id ?? null);
+    if (activeId === id) setActiveId(photos.find(photo => photo.id !== id)?.id ?? null); setShowOutput(false);
   }
 
   function pointerPosition(event: PointerEvent<HTMLImageElement>) {
@@ -225,6 +226,7 @@ export default function VehicleBatchStudio() {
         const message = cause instanceof Error ? cause.message : 'تعذرت معالجة الصورة.';
         setPhotos(current => current.map(item => item.id === photo.id ? { ...item, status: 'failed', error: message } : item));
       }
+      if (photo.id === activeId && photo.status !== 'failed') setShowOutput(true);
       done += 1; setProgress({ done, total: queue.length, label: `اكتملت معالجة ${done} من ${queue.length}` });
     }
     setBusy(false);
@@ -264,7 +266,7 @@ export default function VehicleBatchStudio() {
             <div style={{ ...panel, minHeight: 360 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}><strong>معاينة الصورة</strong><span style={{ color: '#75808c', fontSize: 12 }}>{activePhoto ? activePhoto.file.name : 'لم تختر صورة بعد'}</span></div>
               {activePhoto ? <div style={{ position: 'relative', maxWidth: 900, margin: '0 auto', background: '#eef0f2', borderRadius: 12, overflow: 'hidden' }}>
-                <img ref={imageRef} src={activePhoto.originalUrl} alt="الصورة الأصلية للسيارة" onPointerDown={beginRegion} onPointerUp={finishRegion} style={{ width: '100%', height: 'auto', display: 'block', cursor: selectionMode ? 'crosshair' : 'default', touchAction: 'none' }}/>
+                <div style={{ display: 'flex', justifyContent: 'space-between', padding: 8, background: '#fff' }}><strong>{showOutput && activePhoto.outputUrl ? 'النتيجة' : 'الأصل'}</strong><button style={button} disabled={!activePhoto.outputUrl} onClick={() => setShowOutput(value => !value)}>{showOutput ? 'عرض الأصل' : 'عرض النتيجة'}</button></div><img ref={imageRef} src={showOutput && activePhoto.outputUrl ? activePhoto.outputUrl : activePhoto.originalUrl} alt="معاينة صورة السيارة" onPointerDown={beginRegion} onPointerUp={finishRegion} style={{ width: '100%', height: 'auto', display: 'block', cursor: selectionMode ? 'crosshair' : 'default', touchAction: 'none' }}/>
                 {activePhoto.plateRegion && <div style={{ position: 'absolute', left: `${activePhoto.plateRegion.x * 100}%`, top: `${activePhoto.plateRegion.y * 100}%`, width: `${activePhoto.plateRegion.w * 100}%`, height: `${activePhoto.plateRegion.h * 100}%`, border: '2px solid #ef4444', background: '#ef444422', pointerEvents: 'none' }}/>}
                 {activePhoto.glassRegion && <div style={{ position: 'absolute', left: `${activePhoto.glassRegion.x * 100}%`, top: `${activePhoto.glassRegion.y * 100}%`, width: `${activePhoto.glassRegion.w * 100}%`, height: `${activePhoto.glassRegion.h * 100}%`, border: '2px solid #0ea5e9', background: '#0ea5e922', pointerEvents: 'none' }}/>}
                 {dragRect && <div style={{ position: 'absolute', left: `${dragRect.x * 100}%`, top: `${dragRect.y * 100}%`, width: `${dragRect.w * 100}%`, height: `${dragRect.h * 100}%`, border: '2px dashed #111827', pointerEvents: 'none' }}/>}
