@@ -119,7 +119,7 @@ async function normalizeVehicleOutput(input: Blob, background: 'white' | 'transp
   } finally { bitmap.close(); }
 }
 
-export default function App() {
+export default function App({ onLogout }: { onLogout: () => void }) {
   const [locale, setLocale] = useState<Locale>(() => localStorage.getItem('mshkur.locale') === 'ar' ? 'ar' : 'en');
   const [screen, setScreen] = useState<Screen>('studio');
   const [assistantPrompt, setAssistantPrompt] = useState('');
@@ -593,6 +593,7 @@ export default function App() {
           <label className="profile-field"><span>{isArabic ? 'اسم الشخصية' : 'Assistant name'}</span><input value={profileName} maxLength={28} onChange={event => setProfileName(event.target.value)} placeholder={isArabic ? 'اكتب اسماً قصيراً' : 'Choose a short name'}/></label>
           <div className="theme-picker"><strong>{isArabic ? 'لون المساحة' : 'Workspace theme'}</strong><div>{([{id:'sage',label:isArabic?'أخضر هادئ':'Sage'},{id:'violet',label:isArabic?'بنفسجي':'Violet'},{id:'ocean',label:isArabic?'أزرق':'Ocean'}]).map(theme => <button key={theme.id} className={workspaceTheme===theme.id?'selected':''} onClick={()=>setWorkspaceTheme(theme.id)}><i className={'theme-swatch '+theme.id}/>{theme.label}</button>)}</div></div>
           <div className="profile-note"><Check size={16}/>{isArabic ? 'التخصيص محلي على هذا المتصفح، وليس مزامنة حساب بعد.' : 'Personalization is local to this browser; account sync is not connected yet.'}</div>
+          <button className="button-secondary" onClick={onLogout}>{isArabic ? 'تسجيل الخروج' : 'Sign out'}</button>
         </section>}
 
         {screen === 'library' && <section className="secondary-screen"><span className="eyebrow">YOUR WORKSPACE</span><h1>{t('libraryTitle')}</h1><p>{t('libraryHint')}</p>
