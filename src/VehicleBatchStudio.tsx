@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type PointerEvent, type CSSProperties } from 'react';
-import { Download, ImagePlus, CarFront, X, Scan, Sun, Layers3, RefreshCw } from 'lucide-react';
+import { Download, ImagePlus, CarFront, X, Scan, Sun, Layers3, RefreshCw, Check } from 'lucide-react';
 import { removeBackgroundOnly, refineCutoutMatte } from './mshkurImageEngine';
 
 type Region = { x: number; y: number; w: number; h: number };
@@ -7,6 +7,7 @@ type PhotoItem = {
   id: string; file: File; originalUrl: string; outputBlob?: Blob; outputUrl?: string;
   status: 'queued' | 'processing' | 'ready' | 'failed'; error?: string;
   plateRegion?: Region; glassRegion?: Region;
+  outputSettingsKey?: string; approved?: boolean;
 };
 type BackgroundMode = 'white' | 'transparent' | 'custom';
 type SelectionMode = 'plate' | 'glass' | null;
@@ -153,12 +154,32 @@ export default function VehicleBatchStudio({ onLogout }: { onLogout: () => void 
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const imageRef = useRef<HTMLImageElement>(null);
+  const photosRef = useRef<PhotoItem[]>([]);
+  const customBackgroundUrlRef = useRef('');
   const activePhoto = photos.find(photo => photo.id === activeId) ?? photos[0] ?? null;
-  const readyCount = photos.filter(photo => photo.status === 'ready').length;
+
+  function getSettingsKey(photo: PhotoItem): string {
+    return JSON.stringify({
+      background, customBackgroundUrl, shadow, shadowStrength, brightness, contrast, placement,
+      plateRegion: photo.plateRegion ?? null, glassRegion: photo.glassRegion ?? null,
+      glassColor, glassStrength, plateBlur,
+    });
+  }
+  function isOutputCurrent(photo: PhotoItem): boolean {
+    return photo.status === 'ready' && Boolean(photo.outputUrl) && photo.outputSettingsKey === getSettingsKey(photo);
+  }
+  const readyCount = photos.filter(photo => isOutputCurrent(photo)).length;
+  const approvedCount = photos.filter(photo => isOutputCurrent(photo) && photo.approved === true).length;
+
+  photosRef.current = photos;
+  customBackgroundUrlRef.current = customBackgroundUrl;
 
   useEffect(() => () => {
-    photos.forEach(photo => { URL.revokeObjectURL(photo.originalUrl); if (photo.outputUrl) URL.revokeObjectURL(photo.outputUrl); });
-    if (customBackgroundUrl) URL.revokeObjectURL(customBackgroundUrl);
+    photosRef.current.forEach(photo => {
+      URL.revokeObjectURL(photo.originalUrl);
+      if (photo.outputUrl) URL.revokeObjectURL(photo.outputUrl);
+    });
+    if (customBackgroundUrlRef.current) URL.revokeObjectURL(customBackgroundUrlRef.current);
   }, []);
 
   const settingsSummary = useMemo(() => `${CANVAS.width} × ${CANVAS.height} · ${background === 'white' ? 'أبيض' : background === 'transparent' ? 'شفاف' : 'خلفية مخصصة'} · ${placement === 'grounded' ? 'محاذاة أرضية' : 'توسيط'}`, [background, placement]);
@@ -221,6 +242,7 @@ export default function VehicleBatchStudio({ onLogout }: { onLogout: () => void 
       setProgress({ done, total: queue.length, label: `معالجة ${photo.file.name}` });
       setPhotos(current => current.map(item => { if (item.id !== photo.id) return item; if (item.outputUrl) URL.revokeObjectURL(item.outputUrl); return { ...item, outputBlob: undefined, outputUrl: undefined, status: 'processing', error: undefined }; }));
       try {
+        const outputSettingsKey = getSettingsKey(photo);
         const cutout = await removeBackgroundOnly(photo.file, { model: 'lite', quality: 'quality' });
         const refined = await refineCutoutMatte(cutout);
         const outputBlob = await composeVehicle(refined, {
@@ -231,7 +253,7 @@ export default function VehicleBatchStudio({ onLogout }: { onLogout: () => void 
         setPhotos(current => current.map(item => {
           if (item.id !== photo.id) return item;
           if (item.outputUrl) URL.revokeObjectURL(item.outputUrl);
-          return { ...item, outputBlob, outputUrl, status: 'ready' };
+          return { ...item, outputBlob, outputUrl, status: 'ready', outputSettingsKey, approved: false };
         }));
         if (photo.id === activeId) setShowOutput(true);
       } catch (cause) {
@@ -244,8 +266,21 @@ export default function VehicleBatchStudio({ onLogout }: { onLogout: () => void 
     setNotice('انتهت المعالجة. راجع كل صورة قبل التنزيل، خصوصاً اللوحات والزجاج والحواف.');
   }
 
+  function approveActivePhoto() {
+    if (!activePhoto || !isOutputCurrent(activePhoto)) return;
+    if (!showOutput) {
+      setNotice('اعرض النتيجة أولاً، وقارنها بالأصل قبل اعتمادها.');
+      return;
+    }
+    setPhotos(current => current.map(photo => photo.id === activePhoto.id ? { ...photo, approved: true } : photo));
+    setNotice('تم اعتماد النتيجة الحالية للتنزيل.');
+  }
+
   function download(photo: PhotoItem) {
-    if (!photo.outputUrl) return;
+    if (!isOutputCurrent(photo) || !photo.approved) {
+      setNotice('لا يمكن التنزيل قبل مراجعة النتيجة واعتمادها، أو بعد تغيير إعداداتها.');
+      return;
+    }
     const anchor = document.createElement('a');
     anchor.href = photo.outputUrl;
     anchor.download = photo.file.name.replace(/\.[^.]+$/, '') + (background === 'transparent' ? '-transparent.png' : '-studio.png');
@@ -253,7 +288,12 @@ export default function VehicleBatchStudio({ onLogout }: { onLogout: () => void 
   }
 
   function downloadAll() {
-    photos.filter(photo => photo.outputUrl).forEach((photo, index) => window.setTimeout(() => download(photo), index * 350));
+    const approved = photos.filter(photo => isOutputCurrent(photo) && photo.approved);
+    if (!approved.length) {
+      setNotice('لا توجد نتائج معتمدة للتنزيل. راجع كل صورة واعتمدها أولاً.');
+      return;
+    }
+    approved.forEach((photo, index) => window.setTimeout(() => download(photo), index * 350));
   }
 
   function handleCustomBackground(event: ChangeEvent<HTMLInputElement>) {
@@ -283,7 +323,10 @@ export default function VehicleBatchStudio({ onLogout }: { onLogout: () => void 
                 {activePhoto.glassRegion && <div style={{ position: 'absolute', left: `${activePhoto.glassRegion.x * 100}%`, top: `${activePhoto.glassRegion.y * 100}%`, width: `${activePhoto.glassRegion.w * 100}%`, height: `${activePhoto.glassRegion.h * 100}%`, border: '2px solid #0ea5e9', background: '#0ea5e922', pointerEvents: 'none' }}/>}
                 {dragRect && <div style={{ position: 'absolute', left: `${dragRect.x * 100}%`, top: `${dragRect.y * 100}%`, width: `${dragRect.w * 100}%`, height: `${dragRect.h * 100}%`, border: '2px dashed #111827', pointerEvents: 'none' }}/>}</div>
               </div> : <div style={{ padding: 60, textAlign: 'center', color: '#7b8490' }}><CarFront size={42}/><p>أضف صور السيارات للبدء.</p></div>}
+              {activePhoto?.outputUrl && !isOutputCurrent(activePhoto) && <p role="status" style={{ color: '#a16207', fontSize: 13 }}>تغيّرت الإعدادات بعد إنشاء هذه النتيجة. أعد المعالجة قبل اعتمادها أو تنزيلها.</p>}
+              {activePhoto?.outputUrl && isOutputCurrent(activePhoto) && !activePhoto.approved && <p role="status" style={{ color: '#58616c', fontSize: 13 }}>راجع الأصل والنتيجة، ثم اعتمد الصورة قبل تنزيلها.</p>}
               {activePhoto && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
+                {activePhoto.outputUrl && <button style={button} onClick={approveActivePhoto} disabled={!isOutputCurrent(activePhoto) || !showOutput || activePhoto.approved === true}><Check size={16}/> {activePhoto.approved && isOutputCurrent(activePhoto) ? 'معتمدة' : 'اعتماد للتنزيل'}</button>}
                 <button style={button} onClick={() => { setShowOutput(false); setSelectionMode('plate'); }}><Scan size={16}/> تحديد اللوحة</button>
                 <button style={button} onClick={() => { setShowOutput(false); setSelectionMode('glass'); }}><Layers3 size={16}/> تحديد الزجاج</button>
                 <button style={button} onClick={() => setPhotos(current => current.map(p => p.id === activePhoto.id ? { ...p, plateRegion: undefined, glassRegion: undefined } : p))}><X size={16}/> مسح التحديدات</button>
@@ -292,11 +335,11 @@ export default function VehicleBatchStudio({ onLogout }: { onLogout: () => void 
             </div>
 
             {photos.length > 0 && <div style={{ ...panel, display: 'grid', gap: 10 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><strong>مجموعة الصور</strong><span style={{ color: '#6b7280', fontSize: 12 }}>{photos.length} / {MAX_PHOTOS} · {readyCount} جاهزة</span></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><strong>مجموعة الصور</strong><span style={{ color: '#6b7280', fontSize: 12 }}>{photos.length} / {MAX_PHOTOS} · {readyCount} جاهزة · {approvedCount} معتمدة</span></div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(104px,1fr))', gap: 10 }}>
                 {photos.map(photo => <div key={photo.id} style={{ border: activePhoto?.id === photo.id ? '2px solid #20252d' : '1px solid #e1e5e9', borderRadius: 12, padding: 6, background: '#fff' }}>
-                  <button onClick={() => { setActiveId(photo.id); setShowOutput(Boolean(photo.outputUrl)); }} style={{ display: 'block', border: 0, background: 'transparent', padding: 0, width: '100%', cursor: 'pointer' }}><img src={photo.outputUrl || photo.originalUrl} alt="" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'contain', borderRadius: 8, background: '#f1f2f4' }}/><small style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: 5 }}>{photo.file.name}</small><small style={{ color: photo.status === 'ready' ? '#15803d' : photo.status === 'failed' ? '#b91c1c' : '#707986' }}>{photo.status === 'ready' ? 'جاهزة' : photo.status === 'failed' ? 'فشلت' : photo.status === 'processing' ? 'تعالج…' : 'بانتظار المعالجة'}</small></button>
-                  <button onClick={() => download(photo)} disabled={!photo.outputUrl} style={{ ...button, width: '100%', marginTop: 6, padding: 6, fontSize: 12 }}><Download size={13}/> تنزيل</button>
+                  <button onClick={() => { setActiveId(photo.id); setShowOutput(Boolean(photo.outputUrl)); }} style={{ display: 'block', border: 0, background: 'transparent', padding: 0, width: '100%', cursor: 'pointer' }}><img src={photo.outputUrl || photo.originalUrl} alt="" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'contain', borderRadius: 8, background: '#f1f2f4' }}/><small style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: 5 }}>{photo.file.name}</small><small style={{ color: photo.status === 'failed' ? '#b91c1c' : photo.approved && isOutputCurrent(photo) ? '#15803d' : '#707986' }}>{photo.status === 'failed' ? 'فشلت' : !isOutputCurrent(photo) ? (photo.outputUrl ? 'إعادة معالجة' : photo.status === 'processing' ? 'تعالج…' : 'بانتظار المعالجة') : photo.approved ? 'معتمدة' : 'تحتاج مراجعة'}</small></button>
+                  <button onClick={() => download(photo)} disabled={!isOutputCurrent(photo) || !photo.approved} style={{ ...button, width: '100%', marginTop: 6, padding: 6, fontSize: 12 }}><Download size={13}/> تنزيل</button>
                   <button onClick={() => removePhoto(photo.id)} disabled={busy} aria-label="حذف الصورة" style={{ border: 0, background: 'transparent', color: '#9ca3af', cursor: 'pointer', padding: 5 }}><X size={14}/></button>
                 </div>)}
               </div>
@@ -320,7 +363,7 @@ export default function VehicleBatchStudio({ onLogout }: { onLogout: () => void 
               {error && <p role="alert" style={{ color: '#b91c1c', fontSize: 13 }}>{error}</p>}
               {notice && <p role="status" style={{ color: '#58616c', fontSize: 13 }}>{notice}</p>}
             </section>
-            <section style={{ ...panel, display: 'grid', gap: 10 }}><strong>التصدير</strong><p style={{ margin: 0, color: '#737c87', fontSize: 12 }}>PNG يحافظ على الشفافية عند اختيار الخلفية الشفافة. كل الصور تستخدم لوحة موحدة 1600 × 1200.</p><button style={button} disabled={!readyCount} onClick={downloadAll}><Download size={16}/> تنزيل كل النتائج ({readyCount})</button><button style={button} disabled={busy} onClick={() => { setPhotos(current => current.map(p => ({ ...p, status: 'queued' }))); setNotice('تم تحديد المجموعة لإعادة المعالجة بالإعدادات الحالية.'); }}><RefreshCw size={15}/> إعادة معالجة المجموعة</button></section>
+            <section style={{ ...panel, display: 'grid', gap: 10 }}><strong>التصدير</strong><p style={{ margin: 0, color: '#737c87', fontSize: 12 }}>PNG يحافظ على الشفافية عند اختيار الخلفية الشفافة. كل الصور تستخدم لوحة موحدة 1600 × 1200.</p><button style={button} disabled={!approvedCount} onClick={downloadAll}><Download size={16}/> تنزيل النتائج المعتمدة ({approvedCount})</button><button style={button} disabled={busy} onClick={() => { setPhotos(current => current.map(p => ({ ...p, status: 'queued' }))); setNotice('تم تحديد المجموعة لإعادة المعالجة بالإعدادات الحالية.'); }}><RefreshCw size={15}/> إعادة معالجة المجموعة</button></section>
           </aside>
         </div>
       </div>
