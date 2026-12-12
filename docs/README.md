@@ -1,53 +1,33 @@
 # وثائق مشكور — الفهرس الرسمي
 
-> آخر تحديث: 27 نوفمبر 2026. الكود والاختبارات وسجلات النشر هي مصادر الحقيقة؛ الوثائق تصف ما تم التحقق منه وما بقي مخططاً.
+> **المصدر التشغيلي للحقيقة هو الكود تحت `src/` و`server/` و`skills/`، وليس عدد ملفات MD.**
 
-## ابدأ من هنا
+## وثائق معتمدة (اقرأ هذه)
 
 | الملف | الغرض |
-|---|---|
-| [مراجعة النسخة الأولى وخطة رفع الجودة](./PRODUCT_REVIEW_AND_DOCUMENTATION_UPDATE_AR.md) | مرجع ملاحظات المالك، فجوات العرض، وأولويات التحسين |
-| [تصور مركز المهارات والإضافات](./SKILLS_AND_EXTENSIONS_UX_CONCEPT_AR.md) | تصور UI/UX ومكتبة المهارات والإضافات وسير العمل والموافقات |
-| [الحالة التجارية والهندسية](./COMMERCIAL_STATUS_AR.md) | ما يعمل وما لا نعلن اتصاله |
-| [خارطة الطريق](./ROADMAP_AR.md) | بوابات التنفيذ ومعايير القبول |
-| [قواعد UX والتصميم](./UX_DESIGN_RULES.md) | قواعد التصميم والجوال واللغة والحركة |
-| [دليل معاينة GitHub Pages](./GITHUB_PAGES_PREVIEW_AR.md) | النشر وحدود الاستضافة الثابتة |
-| [دليل AIBG Photo Studio](./engine/MSHKUR_AIBG_PHOTO_STUDIO_GUIDE_AR.md) | دليل استخدام الاستوديو وأوامره |
-| [عقد محرك AIBG](./engine/MSHKUR_AIBG_ENGINE_CONTRACT_AR.md) | ملكية المحرك وحدوده الفنية |
-| [مواصفات محرك صور السيارات](./CAR_IMAGE_ENGINE_SPEC_AR.md) | مواصفات المعالجة وخطها |
-| [سجل تراخيص المصادر](./OPEN_SOURCE_LICENSE_REGISTER_AR.md) | التراخيص التي يجب مراجعتها قبل الاستخدام التجاري |
-| [المعمارية](./ARCHITECTURE_AR.md) | حدود المكونات والخدمات |
-| [سجل التغييرات](./AI_CHANGELOG.md) | التعديلات الموثقة |
-| [تسليم العمل للوكيل التالي](./AI_HANDOFF.md) | الحالة والخطوة التالية |
+|--------|--------|
+| [MSHKUR_FINAL_EXECUTION_PLAN_AR.md](./MSHKUR_FINAL_EXECUTION_PLAN_AR.md) | خطة التنفيذ الوحيدة المعتمدة |
+| [CAR_IMAGE_ENGINE_SPEC_AR.md](./CAR_IMAGE_ENGINE_SPEC_AR.md) | مواصفات محرك الصور |
+| [ARCHITECTURE_AR.md](./ARCHITECTURE_AR.md) | البنية الحالية |
+| [ENGINE_CORE_AR.md](./ENGINE_CORE_AR.md) | Maestro / skills / MCP |
+| [OPEN_SOURCE_LICENSE_REGISTER_AR.md](./OPEN_SOURCE_LICENSE_REGISTER_AR.md) | تراخيص النماذج والمكتبات |
+| [DEPLOYMENT_AR.md](./DEPLOYMENT_AR.md) | التشغيل والنشر |
+| [RESEARCH_DECONSTRUCTION_PLAYBOOK_AR.md](./RESEARCH_DECONSTRUCTION_PLAYBOOK_AR.md) | منهج البحث والتفكيك |
+| [RESEARCH_CAR_IMAGE_PIPELINES_AR.md](./RESEARCH_CAR_IMAGE_PIPELINES_AR.md) | نتائج بحث أولية (ليست تنفيذ) |
 
-## معاينة الواجهات الجديدة
+## الكود التشغيلي للمحرك
 
-- [دليل المعاينة والتشغيل](./NEW_UI_PREVIEW_GUIDE_AR.md): أوامر التشغيل ومسارات المكونات وحالة ربطها.
-- [خطة التنفيذ النهائية](./MSHKUR_FINAL_EXECUTION_PLAN_AR.md) و[الملحق الرئيسي](./MSHKUR_MASTER_ADDENDUM_AR.md): مراجع التنفيذ والتكامل.
+- `src/mshkurImageEngine.ts` — SEGMENT → MATTE → SCENE → LIGHT → PLATE
+- `src/GuestStudio.tsx` / `src/CarAdWorkflow.tsx` / `src/EngineWorkbench.tsx`
 
-## تنظيم الوثائق حسب المجال
+## دمج التصاميم المرجعية
 
-| المجال | المسار | المحتوى |
-|---|---|---|
-| المنتج وتجربة المستخدم | `docs/` | خارطة الطريق وUX ومراجعات المنتج وحالة الإطلاق |
-| المعمارية | `docs/architecture/` | التطبيقات المصغرة وSmart Graph والوكلاء |
-| المحرك | `docs/engine/` | عقود المحرك وPhoto Studio والأدوات |
-| مواصفات المنتج | `docs/product/` | أساس المنتج ومواصفات الجوال والتنفيذ |
-| الدستور والتنفيذ | `docs/constitution/` و`docs/roadmap/` | قواعد البناء وتسلسل التنفيذ |
-| المهارات | `docs/skills/` و`skills/` | عقود المهارات وتعريفاتها |
-| الأدوات | `tools/` | MCP ومختبر النماذج وأدوات REA |
-| السجلات | `docs/archive/` و`reports/` | المواد التاريخية والمراجعات |
+- [سجل دمج تصاميم Stitch — 23 شاشة](./STITCH_DESIGN_INTEGRATION_AR.md)
 
-## قاعدة توثيق الحالة
+## أرشيف
 
-استخدم دائماً إحدى الحالات: **منفذ ومختبر**، **منفذ جزئياً**، **موجود في الواجهة فقط**، **مخطط**، **غير متحقق**. لا تعتبر وجود ملف أو زر أو بطاقة في الواجهة دليلاً على تنفيذ الوظيفة.
+انظر [archive/README.md](./archive/README.md).
 
-## الوثائق التاريخية
+## قاعدة
 
-الملفات الجذرية `PROJECT_DOCUMENTATION.md` و`PROJECT_SUMMARY.md` و`FINAL_PROJECT_SUMMARY.md` كانت تصف تصوراً أوسع ومكونات لم يثبت اتصالها في النسخة الحالية. تم تحويلها إلى مداخل تاريخية توجه إلى هذا الفهرس؛ لا تستخدمها لإثبات ميزات حالية.
-
-## حدود المعاينة
-
-GitHub Pages يعرض الواجهة الثابتة فقط؛ لا يشغّل Express أو SQLite أو تخزين الملفات الخلفي. راجع دليل المعاينة قبل وصف أي وظيفة خادمية بأنها متاحة على الموقع.
-
-| [هيكل الموقع وتجربة الواجهة الرئيسية](./SITE_STRUCTURE_AND_HOME_UX_AR.md) | قرار تصميم الصفحة الرئيسية المعتمد وخريطة الصفحات ومسارات المستخدم |
+لا مهارة جديدة بدون `entrypoint` وتشغيل. لا وثيقة «مكتمل» بدون اختبار على `main`.

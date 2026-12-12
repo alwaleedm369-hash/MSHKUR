@@ -1,29 +1,21 @@
-import { useState } from 'react';
 import { ArrowLeft, ArrowUpLeft, CarFront, ImagePlus, Plus, Sparkles, ShieldCheck, WandSparkles, Camera, FileText, ScanFace } from 'lucide-react';
-import { useLocale } from './i18n';
 
 type Vehicle = { id:string; make:string; model:string; year?:number|null; price?:number|null; city?:string|null; mileage?:number|null; status:string };
-type Asset = {id:string;url:string;asset_role?:string};
 type Props = {
   name:string;
   vehicles:Vehicle[];
-  assets:Asset[];
   onAddVehicle:()=>void;
   onStudio:()=>void;
   onAssistant:()=>void;
   onCars:()=>void;
 };
 
-export default function DashboardHome({name,vehicles,assets,onAddVehicle,onStudio,onAssistant,onCars}:Props){
-  const { locale } = useLocale();
-  const en = locale === 'en';
+export default function DashboardHome({name,vehicles,onAddVehicle,onStudio,onAssistant,onCars}:Props){
   const latest=vehicles[0];
-  const [activeAsset,setActiveAsset]=useState(0);
-  const activePhoto=assets[activeAsset]?.url;
-  return <div className="car-home" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+  return <div className="car-home" dir="rtl">
     <header className="car-home-heading">
-      <div><span className="car-home-kicker"><i/> MSHKUR CARS · {en ? 'Workspace' : 'مساحة العمل'}</span><h1>{en ? `Hi ${name.split(' ')[0]}, prepare your vehicle.` : `أهلاً ${name.split(' ')[0]}، لنجهّز سيارتك.`}</h1><p>{en ? 'Choose a photo or start a task. Your tools are in one place.' : 'اختر صورة أو ابدأ بمهمة. كل أدواتك في مكان واحد.'}</p></div>
-      <button className="car-home-add" onClick={onAddVehicle}><Plus size={17}/> {en ? 'New vehicle' : 'سيارة جديدة'}</button>
+      <div><span className="car-home-kicker"><i/> MSHKUR CARS · مساحة العمل</span><h1>أهلاً {name.split(' ')[0]}، لنجهّز سيارتك.</h1><p>اختر صورة أو ابدأ بمهمة. كل أدواتك في مكان واحد.</p></div>
+      <button className="car-home-add" onClick={onAddVehicle}><Plus size={17}/> سيارة جديدة</button>
     </header>
 
     <section className="car-home-stage">
@@ -42,10 +34,9 @@ export default function DashboardHome({name,vehicles,assets,onAddVehicle,onStudi
         <div className="car-home-visual-grid"/>
         <div className="car-home-visual-frame">
           <div className="car-home-visual-top"><span><i/> مساحة الصورة</span><small>{latest ? 'جاهز لإضافة الصور' : 'بانتظار أول سيارة'}</small></div>
-          <div className="car-home-car-art">{activePhoto ? <img src={activePhoto} alt="صورة السيارة المختارة"/> : <CarFront strokeWidth={1.05}/>}</div>
+          <div className="car-home-car-art"><CarFront strokeWidth={1.05}/></div>
           <div className="car-home-visual-bottom"><span>01 / صورة السيارة</span><span>STUDIO PREVIEW</span></div>
         </div>
-        {assets.length>1&&<div className="car-home-thumbs">{assets.slice(0,6).map((asset,index)=><button key={asset.id} className={activeAsset===index?"active":""} onClick={()=>setActiveAsset(index)} aria-label={`عرض الصورة ${index+1}`}><img src={asset.url} alt=""/></button>)}</div>}
         <div className="car-home-floating car-home-float-a"><WandSparkles size={15}/> تجهيز ذكي</div>
         <div className="car-home-floating car-home-float-b"><ShieldCheck size={15}/> مراجعتك أولاً</div>
       </div>

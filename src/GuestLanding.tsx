@@ -1,182 +1,120 @@
 /**
- * GuestLanding — واجهة الزائر التجارية (مستوى Spyne / CarFlow / CarBg)
- * قبل/بعد بصورة سيارة حقيقية · قوالب خلفيات · مساعد مشكور · زر ابدأ
+ * GuestLanding.tsx — الصفحة الرئيسية للجوال (زائر + دخول سريع)
+ * مستوحاة من Spyne.ai / CarFlow.ai مع فلسفة مشكور: الأداة أولاً، الشروحات بالأسفل.
+ * خلفية بيضاء، صف مصغّرات، قوالب خلفيات، زر ابدأ بارز، قبل/بعد.
  */
 import { useState } from 'react';
-import {
-  ArrowLeft, Camera, ImagePlus, ShieldCheck, Sparkles, WandSparkles, Bot
-} from 'lucide-react';
-import { useLocale } from './i18n';
+import { ArrowLeft, Camera, ImagePlus, ShieldCheck, Sparkles, WandSparkles } from 'lucide-react';
 
 type Props = {
   onStartStudio: () => void;
   onRegister: () => void;
 };
 
-/** صور تجريبية عالية الجودة — استوديو / شارع */
-const DEMO = {
-  before:
-    'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80',
-  after:
-    'https://images.unsplash.com/photo-1617531653332-bd46c24f7391?auto=format&fit=crop&w=1200&q=80',
-  thumbs: [
-    'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=200&q=70',
-    'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=200&q=70',
-    'https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=200&q=70',
-    'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=200&q=70',
-  ],
-};
-
-const TEMPLATES = [
-  { id: 'white', labelKey: 'white', color: '#f8fafc', border: '#e2e8f0' },
-  { id: 'warm', labelKey: 'warm', color: '#f5e6d3', border: '#e7d5b8' },
-  { id: 'dark', labelKey: 'dark', color: '#1e293b', border: '#0f172a' },
-  { id: 'silver', labelKey: 'silver', color: '#e2e8f0', border: '#cbd5e1' },
-  { id: 'showroom', labelKey: 'showroom', color: '#eef2ff', border: '#c7d2fe' },
+const BACKGROUND_TEMPLATES = [
+  { id: 'white', label: 'أبيض استوديو', preview: '#f8fafc' },
+  { id: 'silver', label: 'رمادي', preview: '#e2e8f0' },
+  { id: 'dark', label: 'داكن', preview: '#1e293b' },
+  { id: 'warm', label: 'دافئ', preview: '#fef3c7' },
+  { id: 'showroom', label: 'معرض', preview: '#f1f5f9' },
 ];
 
 export default function GuestLanding({ onStartStudio, onRegister }: Props) {
   const [selectedTemplate, setSelectedTemplate] = useState('white');
-  const [sliderPos, setSliderPos] = useState(48);
-  const [activeThumb, setActiveThumb] = useState(0);
-  const { locale, setLocale, t } = useLocale();
+  const [sliderPos, setSliderPos] = useState(50);
 
   return (
-    <div className="guest-landing gl-v2" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+    <div className="guest-landing" dir="rtl">
+      {/* ===== منطقة العمل العلوية — بدون كلام كثير ===== */}
       <header className="gl-header">
-        <div className="gl-brand">
-          مشكور
-          <small>MSHKUR CARS</small>
-        </div>
-        <div className="gl-header-actions">
-          <button type="button" className="gl-language-toggle" onClick={() => setLocale(locale === 'en' ? 'ar' : 'en')} aria-label={locale === 'en' ? 'Switch to Arabic' : 'التبديل إلى الإنجليزية'}>
-            {locale === 'en' ? 'عربي' : 'English'}
-          </button>
-          <button type="button" className="gl-login-pill" onClick={onRegister}>
-            {t('guestLogin')}
-          </button>
-        </div>
+        <div className="gl-brand">مشكور <small>MSHKUR</small></div>
+        <button className="gl-menu" aria-label="القائمة">☰</button>
       </header>
 
-      <section className="gl-hero-copy">
-        <span className="gl-kicker">
-          <Sparkles size={13} /> {t('guestKicker')}
-        </span>
-        <h1>
-          {t('guestTitleA')} <em>{t('guestTitleB')}</em>
-        </h1>
-        <p>
-          {t('guestCopy')}
-        </p>
-      </section>
-
-      <section className="gl-compare" aria-label="قبل وبعد">
-        <div className="gl-compare-frame">
-          <div className="gl-compare-after">
-            <img src={DEMO.after} alt="بعد إزالة الخلفية" />
-            <span className="gl-badge after">{t('after')}</span>
+      {/* معاينة قبل / بعد كبيرة */}
+      <section className="gl-hero-preview" aria-label="معاينة قبل وبعد">
+        <div className="gl-before-after">
+          <div className="gl-ba-before" style={{ width: `${sliderPos}%` }}>
+            {/* صورة أصلية حقيقية تُستبدل لاحقاً بصورة من الألبوم أو مثال */}
+            <div className="gl-ba-placeholder before">قبل</div>
           </div>
-          <div className="gl-compare-before" style={{ width: `${sliderPos}%` }}>
-            <img src={DEMO.before} alt="الصورة الأصلية" />
-            <span className="gl-badge before">{t('before')}</span>
+          <div className="gl-ba-after">
+            <div className="gl-ba-placeholder after" style={{ background: BACKGROUND_TEMPLATES.find(t => t.id === selectedTemplate)?.preview }}>
+              بعد · استوديو
+            </div>
           </div>
           <input
             type="range"
-            min={5}
-            max={95}
+            min={0}
+            max={100}
             value={sliderPos}
             onChange={(e) => setSliderPos(Number(e.target.value))}
-            className="gl-compare-range"
-            aria-label={t('compare')}
+            className="gl-ba-slider"
+            aria-label="مقارنة قبل وبعد"
           />
-          <div className="gl-compare-handle" style={{ left: `${sliderPos}%` }}>
-            <span />
-          </div>
+          <div className="gl-ba-handle" style={{ left: `${sliderPos}%` }} />
         </div>
+      </section>
 
-        <div className="gl-thumbs">
-          {DEMO.thumbs.map((src, i) => (
-            <button
-              key={i}
-              type="button"
-              className={`gl-thumb-img ${activeThumb === i ? 'active' : ''}`}
-              onClick={() => setActiveThumb(i)}
-            >
-              <img src={src} alt={`عينة ${i + 1}`} />
+      {/* صف مصغّرات الصور الأصلية */}
+      <section className="gl-thumbs-row" aria-label="الصور الأصلية">
+        <div className="gl-thumbs-scroll">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <button key={i} className="gl-thumb" aria-label={`صورة ${i}`}>
+              <span>{i}</span>
             </button>
           ))}
-          <button type="button" className="gl-thumb-img add" onClick={onStartStudio}>
-            <ImagePlus size={18} />
+          <button className="gl-thumb add" onClick={onStartStudio} aria-label="إضافة صورة">
+            <ImagePlus size={20} />
           </button>
         </div>
       </section>
 
-      <section className="gl-templates" aria-label="قوالب الخلفية">
-        <div className="gl-section-label">{t('studioTemplates')}</div>
-        <div className="gl-template-row">
-          {TEMPLATES.map((template) => (
+      {/* زر ابدأ الرئيسي */}
+      <div className="gl-cta">
+        <button className="gl-start-btn" onClick={onStartStudio}>
+          <WandSparkles size={18} />
+          ابدأ التجهيز الآن
+          <ArrowLeft size={16} />
+        </button>
+      </div>
+
+      {/* قوالب الخلفيات — مثل Spyne */}
+      <section className="gl-templates" aria-label="قوالب الخلفيات">
+        <div className="gl-templates-label">قوالب الاستوديو</div>
+        <div className="gl-templates-scroll">
+          {BACKGROUND_TEMPLATES.map((t) => (
             <button
-              key={template.id}
-              type="button"
-              className={`gl-template ${selectedTemplate === template.id ? 'selected' : ''}`}
-              onClick={() => setSelectedTemplate(template.id)}
+              key={t.id}
+              className={`gl-template-card ${selectedTemplate === t.id ? 'active' : ''}`}
+              onClick={() => setSelectedTemplate(t.id)}
+              style={{ background: t.preview }}
             >
-              <span
-                className="gl-template-swatch"
-                style={{ background: template.color, borderColor: template.border }}
-              />
-              <small>{t(template.labelKey)}</small>
+              <span>{t.label}</span>
             </button>
           ))}
         </div>
       </section>
 
-      <div className="gl-actions">
-        <button type="button" className="gl-btn-primary" onClick={onStartStudio}>
-          <WandSparkles size={18} />
-          {t('startPreparing')}
-          <ArrowLeft size={16} />
-        </button>
-        <button type="button" className="gl-btn-secondary" onClick={onStartStudio}>
-          <Camera size={16} />
-          {t('directCapture')}
-        </button>
-      </div>
-
-      <aside className="gl-assistant-card">
-        <div className="gl-assistant-avatar">
-          <Bot size={22} />
-        </div>
-        <div className="gl-assistant-body">
-          <b>{t('assistantName')}</b>
-          <p>{t('assistantCopy')}</p>
-        </div>
-        <button type="button" className="gl-assistant-go" onClick={onStartStudio}>
-          {t('start')}
-        </button>
-      </aside>
-
-      <section className="gl-how">
-        <h2>{t('howItWorks')}</h2>
+      {/* ===== الشروحات في الأسفل (Scroll) ===== */}
+      <section className="gl-explain">
+        <h2>كيف يعمل مشكور؟</h2>
         <ol>
-          <li><strong>{t('stepUpload')}</strong> {t('stepUploadCopy')}</li>
-          <li><strong>{t('stepChoose')}</strong> {t('stepChooseCopy')}</li>
-          <li><strong>{t('stepReview')}</strong> {t('stepReviewCopy')}</li>
+          <li>ارفع صور السيارة أو التقطها.</li>
+          <li>اختر قالباً أو اترك الخلفية البيضاء + ظل تماس.</li>
+          <li>راجع النتيجة ووافق قبل أي نشر.</li>
         </ol>
+
         <div className="gl-trust">
-          <ShieldCheck size={15} />
-          {t('localTrust')}
+          <ShieldCheck size={16} />
+          <span>الأصل محفوظ دائماً · لا نشر دون موافقتك · معالجة محلية قدر الإمكان</span>
+        </div>
+
+        <div className="gl-secondary-actions">
+          <button onClick={onRegister}>إنشاء مساحة معرض</button>
+          <button onClick={onStartStudio}>جرّب بدون تسجيل</button>
         </div>
       </section>
-
-      <div className="gl-footer-actions">
-        <button type="button" className="gl-btn-primary wide" onClick={onRegister}>
-          {t('createWorkspace')}
-        </button>
-        <button type="button" className="gl-btn-ghost" onClick={onStartStudio}>
-          {t('tryWithoutAccount')}
-        </button>
-      </div>
     </div>
   );
 }
