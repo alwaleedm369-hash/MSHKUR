@@ -277,12 +277,13 @@ export default function VehicleBatchStudio({ onLogout }: { onLogout: () => void 
   }
 
   function download(photo: PhotoItem) {
-    if (!isOutputCurrent(photo) || !photo.approved) {
+    const outputUrl = photo.outputUrl;
+    if (!outputUrl || !isOutputCurrent(photo) || !photo.approved) {
       setNotice('لا يمكن التنزيل قبل مراجعة النتيجة واعتمادها، أو بعد تغيير إعداداتها.');
       return;
     }
     const anchor = document.createElement('a');
-    anchor.href = photo.outputUrl;
+    anchor.href = outputUrl;
     anchor.download = photo.file.name.replace(/\.[^.]+$/, '') + (background === 'transparent' ? '-transparent.png' : '-studio.png');
     document.body.appendChild(anchor); anchor.click(); anchor.remove();
   }
