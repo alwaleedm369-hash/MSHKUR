@@ -1,6 +1,6 @@
 # Third-party notices and attribution
 
-This list reflects the intended runtime packages on `build/phase-02-engine-core`. Re-check exact package contents, licenses, model checkpoints and source obligations before each release.
+This notice was cross-checked against the `main` package-lock on 2026-12-12. It is a dependency/source inventory, not a legal clearance. Re-check the built distribution, model checkpoints, binary files and upstream notices before every commercial release.
 
 ## Runtime packages
 - React / React DOM — MIT.
@@ -15,8 +15,9 @@ This list reflects the intended runtime packages on `build/phase-02-engine-core`
 - dotenv — BSD-2-Clause.
 - @fontsource/ibm-plex-sans-arabic — SIL Open Font License 1.1.
 - vite-plugin-pwa — MIT.
-- @bg0/browser 0.1.2 — Apache-2.0.
-- @huggingface/transformers 4.3.0 — Apache-2.0. A small browser inference-chain recovery patch is applied by `scripts/apply-bg0-patch.mjs`; the upstream patch source is https://github.com/opencoredev/bg0/blob/main/patches/%40huggingface%252Ftransformers%404.3.0.patch.
+- @bg0/browser 0.1.1 — Apache-2.0.
+- @huggingface/transformers 4.3.0 — optional direct dependency; the lockfile also resolves 3.8.1 nested under `@bg0/browser`. The recovery helper `scripts/apply-bg0-patch.mjs` targets the direct 4.3.0 package, but is not invoked by the current package scripts or GitHub Actions workflow. Do not describe the patch as active until it is explicitly run and browser-runtime tested.
+- ONNX Runtime Web — lockfile resolves 1.31.0-dev.20260914-8d85527a0 at the root and 1.22.0-dev.20250409-89f8206ba4 under BG0. Confirm runtime-to-WASM version matching before release.
 
 ## BG0 model weights and bundled third-party components
 
