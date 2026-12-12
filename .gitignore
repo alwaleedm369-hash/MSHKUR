@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Dependencies
 node_modules/
 .pnp
@@ -10,7 +9,7 @@ build/
 *.local
 
 # Logs
-logs
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -21,72 +20,46 @@ lerna-debug.log*
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
 *.swp
 *.swo
 
-# Environment files
+# Environment and secrets
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+!.env.example
+!.env.production.example
 
-# Coverage
+# Local application data and customer uploads
+.data/
+storage/
+data/
+/data/
+uploads/
+/uploads/
+.storage/
+backups/
+.hostinger/
+public/onnx/
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Coverage and caches
 coverage/
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Cache
 .cache/
 .eslintcache
 *.tsbuildinfo
-
-# Test
-*.test.ts
-*.test.tsx
-*.spec.ts
-*.spec.tsx
-
-# Storybook
 storybook-static/
+
+# Operating system files
+.DS_Store
+Thumbs.db
 
 # Temporary files
 *.tmp
 *.temp
 temp/
 tmp/
-
-# Uploads (if using local uploads)
-uploads/
-
-# Database
-*.db
-*.sqlite
-=======
-node_modules/
-dist/
-.env
-.env.*.local
-.data/
-storage/
-/public/onnx/
-data/
-*.log
-.DS_Store
-coverage/
-.hostinger/
-/data/
-/uploads/
-.storage/
-*.sqlite
-*.sqlite3
-.env.*
-!.env.example
-!.env.production.example
-
-# Verified local backups; never commit customer data
-backups/
->>>>>>> 5cac2c6638c612a91f5d8042e523b39575bf6267
