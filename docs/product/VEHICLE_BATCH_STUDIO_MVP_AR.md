@@ -103,7 +103,7 @@ https://github.com/muhammadmaaz724/Car-Background-Removal-and-Segmentation
 
 المستودع الحالي يوثق BG0 مع BiRefNet lite 512 (MIT) وTransformers/ONNX runtime (Apache-2.0)، مع تنزيل أولي للأوزان محلياً. لذلك لا نضيف API تجارياً مدفوعاً في هذه المرحلة. قبل الإطلاق التجاري يجب إعادة التحقق من نسخ الحزم والأوزان وملفات NOTICE ومصدر الأصول، وإجراء مقارنة جودة على مجموعة سيارات حقيقية مصرح بها.
 
-مرجع المستودع: `THIRD_PARTY_NOTICES.md`.
+ملاحظة تدقيق لازمة قبل الإصدار: `package.json` يثبت `@bg0/browser 0.1.1` بينما `THIRD_PARTY_NOTICES.md` يذكر `0.1.2`. لا نغير النسخة أو NOTICE بالتخمين؛ يجب مطابقة package-lock وملفات المصدر والإصدار الفعلي أولاً. مرجع المستودع: `THIRD_PARTY_NOTICES.md`.
 
 ## ما لم يُنفذ بعد
 
