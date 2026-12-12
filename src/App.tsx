@@ -287,7 +287,7 @@ export default function App() {
   async function executeImageCommand() {
     if (!activePhoto) return;
     try {
-      const command = parseImageCommand(commandText);
+      const command = parseImageCommand(commandText);\n      if (command.action === 'REMOVEBACKGROUND') {\n        await handleRemoveBackground();\n        return;\n      }
       const targetBackground = command.action === 'WHITE' ? 'white' : command.action === 'TRANSPARENT' ? 'transparent' : background;
       if (command.action === 'WHITE' || command.action === 'TRANSPARENT') setBackground(targetBackground);
       const sourceBlob = activePhoto.cutoutBlob;
